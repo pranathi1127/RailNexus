@@ -1,0 +1,340 @@
+/* ==========================================================================
+   RAILNEXUS Design Tokens
+   60 / 30 / 10 Composition: Warm Mineral Slate / Elevated Surfaces / Signal Teal
+   Golden-ratio-informed type scale (phi ≈ 1.618), disciplined radius & motion.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* --- Tier 1: Light Mode Raw Values (Daylight Operations Desk) --- */
+  --raw-bg-light: #f3f2ee;
+  --raw-bg-subtle-light: #eae8e1;
+  --raw-surface-light: #faf9f6;
+  --raw-surface-elevated-light: #fbfaf7;
+  --raw-surface-interactive-light: #e7e5de;
+
+  --raw-text-primary-light: #1a201f;
+  --raw-text-secondary-light: #414a48;
+  --raw-text-muted-light: #5a6360;
+  --raw-text-inverse-light: #faf9f6;
+
+  --raw-border-light: #c8c4ba;
+  --raw-border-subtle-light: #dcd9d0;
+  --raw-border-strong-light: #747066;
+
+  --raw-primary-light: #0f5c5c;
+  --raw-primary-hover-light: #0a4646;
+  --raw-primary-active-light: #073535;
+  --raw-primary-soft-light: #e2ebe9;
+  --raw-on-primary-light: #f9fbfa;
+
+  --raw-accent-light: #9e4810;
+  --raw-accent-hover-light: #7f380b;
+  --raw-accent-soft-light: #f2e8df;
+  --raw-on-accent-light: #fbfaf7;
+
+  --raw-success-light: #185c3a;
+  --raw-success-soft-light: #e3ece6;
+  --raw-warning-light: #7d4900;
+  --raw-warning-soft-light: #f2ebdc;
+  --raw-error-light: #8f2222;
+  --raw-error-soft-light: #f2e4e4;
+  --raw-info-light: #1b4a6b;
+  --raw-info-soft-light: #e3eaef;
+
+  /* Department markers (desaturated archival tints, always paired with text badge) */
+  --raw-dept-eng-light: #235344;
+  --raw-dept-eng-soft-light: #e4ebe7;
+  --raw-dept-snt-light: #1d4d6e;
+  --raw-dept-snt-soft-light: #e3eaef;
+  --raw-dept-trd-light: #8f4513;
+  --raw-dept-trd-soft-light: #f1e7de;
+
+  /* --- Tier 1: Dark Mode Raw Values (Night Shift Control Room) --- */
+  --raw-bg-dark: #111515;
+  --raw-bg-subtle-dark: #0d1010;
+  --raw-surface-dark: #191f1f;
+  --raw-surface-elevated-dark: #222929;
+  --raw-surface-interactive-dark: #2a3332;
+
+  --raw-text-primary-dark: #e8eceb;
+  --raw-text-secondary-dark: #b6c0be;
+  --raw-text-muted-dark: #8e9b98;
+  --raw-text-inverse-dark: #111515;
+
+  --raw-border-dark: #323c3b;
+  --raw-border-subtle-dark: #252e2d;
+  --raw-border-strong-dark: #697875;
+
+  --raw-primary-dark: #54bdb6;
+  --raw-primary-hover-dark: #71ccc6;
+  --raw-primary-active-dark: #3ea49e;
+  --raw-primary-soft-dark: #17302f;
+  --raw-on-primary-dark: #0a1a19;
+
+  --raw-accent-dark: #e89b5f;
+  --raw-accent-hover-dark: #f0b17f;
+  --raw-accent-soft-dark: #332215;
+  --raw-on-accent-dark: #1d1208;
+
+  --raw-success-dark: #5fc290;
+  --raw-success-soft-dark: #162e23;
+  --raw-warning-dark: #e6b355;
+  --raw-warning-soft-dark: #332812;
+  --raw-error-dark: #ef7e7e;
+  --raw-error-soft-dark: #351919;
+  --raw-info-dark: #79b8e3;
+  --raw-info-soft-dark: #172b39;
+
+  --raw-dept-eng-dark: #69c2a4;
+  --raw-dept-eng-soft-dark: #172f27;
+  --raw-dept-snt-dark: #7ab8e3;
+  --raw-dept-snt-soft-dark: #162a38;
+  --raw-dept-trd-dark: #e89e69;
+  --raw-dept-trd-soft-dark: #332216;
+
+  /* --- Tier 2: Semantic Tokens (Fallback + light-dark()) --- */
+  --color-bg: var(--raw-bg-light);
+  --color-bg-subtle: var(--raw-bg-subtle-light);
+  --color-surface: var(--raw-surface-light);
+  --color-surface-elevated: var(--raw-surface-elevated-light);
+  --color-surface-interactive: var(--raw-surface-interactive-light);
+
+  --color-text-primary: var(--raw-text-primary-light);
+  --color-text-secondary: var(--raw-text-secondary-light);
+  --color-text-muted: var(--raw-text-muted-light);
+  --color-text-inverse: var(--raw-text-inverse-light);
+
+  --color-border: var(--raw-border-light);
+  --color-border-subtle: var(--raw-border-subtle-light);
+  --color-border-strong: var(--raw-border-strong-light);
+
+  --color-primary: var(--raw-primary-light);
+  --color-primary-hover: var(--raw-primary-hover-light);
+  --color-primary-active: var(--raw-primary-active-light);
+  --color-primary-soft: var(--raw-primary-soft-light);
+  --color-on-primary: var(--raw-on-primary-light);
+
+  --color-accent: var(--raw-accent-light);
+  --color-accent-hover: var(--raw-accent-hover-light);
+  --color-accent-soft: var(--raw-accent-soft-light);
+  --color-on-accent: var(--raw-on-accent-light);
+
+  --color-success: var(--raw-success-light);
+  --color-success-soft: var(--raw-success-soft-light);
+  --color-warning: var(--raw-warning-light);
+  --color-warning-soft: var(--raw-warning-soft-light);
+  --color-error: var(--raw-error-light);
+  --color-error-soft: var(--raw-error-soft-light);
+  --color-info: var(--raw-info-light);
+  --color-info-soft: var(--raw-info-soft-light);
+
+  --color-dept-eng: var(--raw-dept-eng-light);
+  --color-dept-eng-soft: var(--raw-dept-eng-soft-light);
+  --color-dept-snt: var(--raw-dept-snt-light);
+  --color-dept-snt-soft: var(--raw-dept-snt-soft-light);
+  --color-dept-trd: var(--raw-dept-trd-light);
+  --color-dept-trd-soft: var(--raw-dept-trd-soft-light);
+
+  --color-focus: var(--color-primary);
+  --color-backdrop: rgba(17, 21, 21, 0.48);
+
+  /* Typography */
+  --font-family-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Golden-ratio-inspired scale (phi ≈ 1.618 adapted for accessible UI density) */
+  --font-size-xs: 0.75rem;                                  /* 12px */
+  --font-size-sm: 0.875rem;                                 /* 14px */
+  --font-size-base: 1rem;                                   /* 16px */
+  --font-size-lg: 1.125rem;                                 /* 18px */
+  --font-size-xl: 1.272rem;                                 /* ~ sqrt(phi) rem */
+  --font-size-2xl: clamp(1.375rem, 1.22rem + 0.5vw, 1.618rem); /* phi rem */
+  --font-size-3xl: clamp(1.618rem, 1.35rem + 0.9vw, 2.058rem); /* ~ phi^1.5 rem */
+  --font-size-display: clamp(1.85rem, 1.45rem + 1.2vw, 2.618rem); /* phi^2 rem */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-base: 1.5;
+  --line-height-relaxed: 1.62;
+
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-snug: -0.01em;
+  --letter-spacing-wide: 0.04em;
+  --letter-spacing-caps: 0.07em;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+
+  /* Radii (crisp architectural / Swiss timetable drafting precision) */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-full: 2px;
+
+  /* Shadows disabled by design: depth uses hairline borders and surface tone */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  /* Motion */
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 340ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --container-max: 1440px;
+
+  /* Fallback for dark preference when light-dark() is unsupported */
+  @media (prefers-color-scheme: dark) {
+    --color-bg: var(--raw-bg-dark);
+    --color-bg-subtle: var(--raw-bg-subtle-dark);
+    --color-surface: var(--raw-surface-dark);
+    --color-surface-elevated: var(--raw-surface-elevated-dark);
+    --color-surface-interactive: var(--raw-surface-interactive-dark);
+    --color-text-primary: var(--raw-text-primary-dark);
+    --color-text-secondary: var(--raw-text-secondary-dark);
+    --color-text-muted: var(--raw-text-muted-dark);
+    --color-text-inverse: var(--raw-text-inverse-dark);
+    --color-border: var(--raw-border-dark);
+    --color-border-subtle: var(--raw-border-subtle-dark);
+    --color-border-strong: var(--raw-border-strong-dark);
+    --color-primary: var(--raw-primary-dark);
+    --color-primary-hover: var(--raw-primary-hover-dark);
+    --color-primary-active: var(--raw-primary-active-dark);
+    --color-primary-soft: var(--raw-primary-soft-dark);
+    --color-on-primary: var(--raw-on-primary-dark);
+    --color-accent: var(--raw-accent-dark);
+    --color-accent-hover: var(--raw-accent-hover-dark);
+    --color-accent-soft: var(--raw-accent-soft-dark);
+    --color-on-accent: var(--raw-on-accent-dark);
+    --color-success: var(--raw-success-dark);
+    --color-success-soft: var(--raw-success-soft-dark);
+    --color-warning: var(--raw-warning-dark);
+    --color-warning-soft: var(--raw-warning-soft-dark);
+    --color-error: var(--raw-error-dark);
+    --color-error-soft: var(--raw-error-soft-dark);
+    --color-info: var(--raw-info-dark);
+    --color-info-soft: var(--raw-info-soft-dark);
+    --color-dept-eng: var(--raw-dept-eng-dark);
+    --color-dept-eng-soft: var(--raw-dept-eng-soft-dark);
+    --color-dept-snt: var(--raw-dept-snt-dark);
+    --color-dept-snt-soft: var(--raw-dept-snt-soft-dark);
+    --color-dept-trd: var(--raw-dept-trd-dark);
+    --color-dept-trd-soft: var(--raw-dept-trd-soft-dark);
+    --color-backdrop: rgba(4, 7, 7, 0.72);
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+
+  /* Modern light-dark() automatic scheme mapping */
+  @supports (color: light-dark(white, black)) {
+    --color-bg: light-dark(var(--raw-bg-light), var(--raw-bg-dark));
+    --color-bg-subtle: light-dark(var(--raw-bg-subtle-light), var(--raw-bg-subtle-dark));
+    --color-surface: light-dark(var(--raw-surface-light), var(--raw-surface-dark));
+    --color-surface-elevated: light-dark(var(--raw-surface-elevated-light), var(--raw-surface-elevated-dark));
+    --color-surface-interactive: light-dark(var(--raw-surface-interactive-light), var(--raw-surface-interactive-dark));
+    --color-text-primary: light-dark(var(--raw-text-primary-light), var(--raw-text-primary-dark));
+    --color-text-secondary: light-dark(var(--raw-text-secondary-light), var(--raw-text-secondary-dark));
+    --color-text-muted: light-dark(var(--raw-text-muted-light), var(--raw-text-muted-dark));
+    --color-text-inverse: light-dark(var(--raw-text-inverse-light), var(--raw-text-inverse-dark));
+    --color-border: light-dark(var(--raw-border-light), var(--raw-border-dark));
+    --color-border-subtle: light-dark(var(--raw-border-subtle-light), var(--raw-border-subtle-dark));
+    --color-border-strong: light-dark(var(--raw-border-strong-light), var(--raw-border-strong-dark));
+    --color-primary: light-dark(var(--raw-primary-light), var(--raw-primary-dark));
+    --color-primary-hover: light-dark(var(--raw-primary-hover-light), var(--raw-primary-hover-dark));
+    --color-primary-active: light-dark(var(--raw-primary-active-light), var(--raw-primary-active-dark));
+    --color-primary-soft: light-dark(var(--raw-primary-soft-light), var(--raw-primary-soft-dark));
+    --color-on-primary: light-dark(var(--raw-on-primary-light), var(--raw-on-primary-dark));
+    --color-accent: light-dark(var(--raw-accent-light), var(--raw-accent-dark));
+    --color-accent-hover: light-dark(var(--raw-accent-hover-light), var(--raw-accent-hover-dark));
+    --color-accent-soft: light-dark(var(--raw-accent-soft-light), var(--raw-accent-soft-dark));
+    --color-on-accent: light-dark(var(--raw-on-accent-light), var(--raw-on-accent-dark));
+    --color-success: light-dark(var(--raw-success-light), var(--raw-success-dark));
+    --color-success-soft: light-dark(var(--raw-success-soft-light), var(--raw-success-soft-dark));
+    --color-warning: light-dark(var(--raw-warning-light), var(--raw-warning-dark));
+    --color-warning-soft: light-dark(var(--raw-warning-soft-light), var(--raw-warning-soft-dark));
+    --color-error: light-dark(var(--raw-error-light), var(--raw-error-dark));
+    --color-error-soft: light-dark(var(--raw-error-soft-light), var(--raw-error-soft-dark));
+    --color-info: light-dark(var(--raw-info-light), var(--raw-info-dark));
+    --color-info-soft: light-dark(var(--raw-info-soft-light), var(--raw-info-soft-dark));
+    --color-dept-eng: light-dark(var(--raw-dept-eng-light), var(--raw-dept-eng-dark));
+    --color-dept-eng-soft: light-dark(var(--raw-dept-eng-soft-light), var(--raw-dept-eng-soft-dark));
+    --color-dept-snt: light-dark(var(--raw-dept-snt-light), var(--raw-dept-snt-dark));
+    --color-dept-snt-soft: light-dark(var(--raw-dept-snt-soft-light), var(--raw-dept-snt-soft-dark));
+    --color-dept-trd: light-dark(var(--raw-dept-trd-light), var(--raw-dept-trd-dark));
+    --color-dept-trd-soft: light-dark(var(--raw-dept-trd-soft-light), var(--raw-dept-trd-soft-dark));
+  }
+
+  /* Map <meta name="color-scheme"> override back to CSS color-scheme */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+    --color-backdrop: rgba(4, 7, 7, 0.72);
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+    --color-backdrop: rgba(17, 21, 21, 0.48);
+  }
+
+  accent-color: var(--color-primary);
+  scrollbar-color: var(--color-border-strong) var(--color-bg-subtle);
+}
+
+/* Scrollbar fallback for older WebKit/Blink without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 6px;
+    border: 2px solid var(--color-bg-subtle);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-subtle);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-bg: Canvas;
+    --color-surface: Canvas;
+    --color-surface-elevated: Canvas;
+    --color-text-primary: CanvasText;
+    --color-text-secondary: CanvasText;
+    --color-border: CanvasText;
+    --color-border-strong: CanvasText;
+    --color-primary: Highlight;
+    --color-focus: Highlight;
+  }
+}
