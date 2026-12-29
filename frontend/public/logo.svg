@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="RAILNEXUS Logo">
+  <g id="railnexus-compass">
+    <g id="quad-0">
+      <!-- Outer radial ticks (8 total) -->
+      <polygon points="172.17,60.24 170.52,57.38 178.66,51.52 181.32,56.12" fill="#3A3D3A"/>
+      <polygon points="142.62,29.48 139.76,27.83 143.88,18.68 148.48,21.34" fill="#3A3D3A"/>
+      <!-- Thin outer orange ring arc -->
+      <path d="M 177.32,87.06 A 78.4,78.4 0 0,0 112.94,22.68" fill="none" stroke="#FE704B" stroke-width="2.9"/>
+      <!-- Dark notched ring with punched rivet holes -->
+      <path d="M 173.48,87.7 A 74.5,74.5 0 0,0 112.3,26.52 L 110.32,38.36 L 124.42,42.47 L 127.15,52.97 L 132.19,46.43 L 153.57,67.81 L 149.61,77.91 L 157.53,75.58 L 161.64,89.68 Z M 168.27,79.31 A 2.65,2.65 0 1,0 162.97,79.31 A 2.65,2.65 0 1,0 168.27,79.31 Z M 151.30,51.35 A 2.65,2.65 0 1,0 146.00,51.35 A 2.65,2.65 0 1,0 151.30,51.35 Z M 123.34,34.38 A 2.65,2.65 0 1,0 118.04,34.38 A 2.65,2.65 0 1,0 123.34,34.38 Z" fill="#3A3D3A" fill-rule="evenodd"/>
+      <!-- Symmetric celadon cresting flourishes flanking cardinal arrow -->
+      <path d="M 111.8,43.0 C 115.8,44.8 117.4,49.4 116.4,55.0 C 117.6,53.4 120.6,53.8 121.2,56.6 C 121.8,59.4 119.8,61.0 118.6,59.2 C 117.8,58.0 119.2,56.8 118.8,56.0 C 118.0,54.6 115.6,57.6 115.8,62.8 C 116.0,67.6 116.8,71.8 117.8,75.2 C 114.8,67.2 112.8,55.8 111.8,43.0 Z" fill="#C4D8C6"/>
+      <path d="M 111.8,43.0 C 115.8,44.8 117.4,49.4 116.4,55.0 C 117.6,53.4 120.6,53.8 121.2,56.6 C 121.8,59.4 119.8,61.0 118.6,59.2 C 117.8,58.0 119.2,56.8 118.8,56.0 C 118.0,54.6 115.6,57.6 115.8,62.8 C 116.0,67.6 116.8,71.8 117.8,75.2 C 114.8,67.2 112.8,55.8 111.8,43.0 Z" fill="#C4D8C6" transform="translate(100,100) rotate(90) scale(1,-1) translate(-100,-100)"/>
+      <!-- North cardinal arrow: razor-sharp tip (100, 2.5), solid right half, hollow left half via evenodd -->
+      <polygon points="100,2.5 117.2,72.2 132.5,67.2 100,82.4" fill="#FE704B"/>
+      <path fill-rule="evenodd" fill="#FE704B" d="M 100,2.5 L 100,82.4 L 83.2,72.8 Z M 97.1,26.5 L 97.1,77.6 L 87.6,71.9 Z"/>
+      <!-- Diagonal North-East chiseled inner star arm (exact 2-color bevel: #C4D8C6 + #3A3D3A) -->
+      <polygon points="100,100 100,86.6 127.8,72.2" fill="#C4D8C6"/>
+      <polygon points="100,100 113.4,100 127.8,72.2" fill="#3A3D3A"/>
+    </g>
+    <use href="#quad-0" transform="rotate(90 100 100)"/>
+    <use href="#quad-0" transform="rotate(180 100 100)"/>
+    <use href="#quad-0" transform="rotate(270 100 100)"/>
+  </g>
+</svg>

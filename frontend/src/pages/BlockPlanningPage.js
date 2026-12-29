@@ -144,12 +144,19 @@ export function BlockPlanningPage({
           <h1><FlashText text="Block Planning Workspace" /></h1>
           <p>
             <FlashText
-              text="Configure OR-Tools CP-SAT weights and compatibility rules, inspect the section possession Gantt chart, and manage resource allocations."
+              text="OR-Tools CP-SAT weights, section Gantt chart, and resource allocation."
               stepMs={16}
             />
           </p>
         </div>
         <div className="page-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onOpenNewRequest}
+          >
+            + New Request
+          </button>
           <button
             type="button"
             className="btn btn-secondary"

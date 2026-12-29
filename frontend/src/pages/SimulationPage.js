@@ -136,13 +136,15 @@ export function SimulationPage({
           <h1><FlashText text="Disruption Simulation Studio" /></h1>
           <p>
             <FlashText
-              text="Inject train delays, maintenance overruns, or crew and equipment faults and let SimPy + OR-Tools CP-SAT compute a minimal-churn revised schedule."
+              text="Test delays, overruns, or outages with warm-start CP-SAT replanning."
               stepMs={16}
             />
           </p>
         </div>
         {latestRun ? (
-          <span className="badge badge-neutral mono">Base Plan: {latestRun.id}</span>
+          <div className="page-actions">
+            <span className="badge badge-neutral mono">Base Plan: {latestRun.id}</span>
+          </div>
         ) : null}
       </RevealSection>
 

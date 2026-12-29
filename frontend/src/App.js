@@ -3,7 +3,7 @@ import { AppShell, NAV_ITEMS } from "./components/layout/AppShell";
 import { useThemeScheme } from "./components/ui/ThemeToggle";
 import { ErrorBanner, LoadingState, ToastRegion } from "./components/ui/StateViews";
 import { NewRequestDialog } from "./components/sections/NewRequestDialog";
-import { OverviewPage, HERO_SCROLL_RANGE } from "./pages/OverviewPage";
+import { OverviewPage } from "./pages/OverviewPage";
 import { NetworkMapPage } from "./pages/NetworkMapPage";
 import { BlockPlanningPage } from "./pages/BlockPlanningPage";
 import { SimulationPage } from "./pages/SimulationPage";
@@ -52,6 +52,7 @@ export default function App() {
   const { scheme, setScheme, resolvedDark } = useThemeScheme();
   const [activeView, setActiveView] = useState(readInitialView);
   const overviewStartScrollRef = useRef(readSavedScroll("overview"));
+  const overviewLandRailRef = useRef(false);
   const pendingScrollRestoreRef = useRef(true);
 
   const [loading, setLoading] = useState(true);
@@ -110,7 +111,8 @@ export default function App() {
       const hashView = window.location.hash.replace(/^#/, "").trim().toLowerCase();
       if (VALID_VIEWS.has(hashView)) {
         if (hashView === "overview") {
-          overviewStartScrollRef.current = HERO_SCROLL_RANGE;
+          overviewLandRailRef.current = true;
+          overviewStartScrollRef.current = 0;
         }
         setActiveView(hashView);
       }
@@ -359,12 +361,12 @@ export default function App() {
         writeSavedScroll(activeView, window.scrollY || window.pageYOffset || 0);
       }
       if (nextView === "overview") {
-        // Land right on the framed pop-out console when returning from another tab;
-        // scrolling upward reveals the full-viewport hero anytime, scrolling downward
-        // continues smoothly through the Overview console and dashboard.
-        overviewStartScrollRef.current = HERO_SCROLL_RANGE;
-        writeSavedScroll("overview", HERO_SCROLL_RANGE);
+        // When returning from another section, open directly on RAILNEXUS at the top;
+        // scrolling upward still brings back CORRIDOR BLOCK CONTROL and the hero anytime.
+        overviewLandRailRef.current = true;
+        overviewStartScrollRef.current = 0;
       } else if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        overviewLandRailRef.current = false;
         writeSavedScroll(nextView, 0);
         window.scrollTo({ top: 0, behavior: "auto" });
       }
@@ -378,10 +380,9 @@ export default function App() {
       activeView={activeView}
       onNavigate={handleNavigate}
       corridorName={overview?.corridor_name}
-      latestRun={latestRun}
       themeScheme={scheme}
       onThemeChange={setScheme}
-      onOpenNewRequest={() => setNewReqOpen(true)}
+      resolvedDark={resolvedDark}
       onResetDataset={handleResetDataset}
       resetting={resetting}
       appReady={appReady}
@@ -396,6 +397,7 @@ export default function App() {
           latestRun={latestRun}
           appReady={appReady}
           initialScrollY={overviewStartScrollRef.current}
+          landAtRailnexus={overviewLandRailRef.current}
           onRunOptimize={() => handleOptimize(null)}
           optimizing={optimizing}
           onNavigate={handleNavigate}

@@ -185,10 +185,23 @@ body::before {
   position: sticky;
   inset-block-start: 0;
   z-index: 50;
-  background: var(--sidebar-bg);
-  border-block-start: 3px solid var(--topbar-top-rule);
+  background-color: #212729;
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  background-size: 640px 84px;
+  border-block-start: 2px solid var(--topbar-top-rule);
   border-block-end: 1.5px solid var(--sidebar-border);
   box-shadow: var(--shadow-sm);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .site-navbar {
+  background-color: #b6ccb8;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .site-navbar {
+    background-color: #b6ccb8;
+  }
 }
 
 /* Keep navbar reachable by keyboard focus even while faded at scrollY = 0 */
@@ -198,15 +211,272 @@ body::before {
   pointer-events: auto !important;
 }
 
-.navbar-inner {
+.train-navbar-inner {
   max-inline-size: var(--container-max);
   margin-inline: auto;
-  min-block-size: var(--topbar-height);
+  block-size: 84px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  overflow: visible;
+}
+
+.train-consist {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.train-engine {
+  position: relative;
+  flex-shrink: 0;
+  inline-size: 228px;
+  block-size: 84px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* Equal coupling bar gap right after the engine */
+.train-engine::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -24px;
+  inset-block-start: 59px;
+  inline-size: 28px;
+  block-size: 3px;
+  background: #2b3032;
+  border-block: 0.75px solid #151819;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.train-engine-wordmark {
+  position: absolute;
+  inset-block-start: 37px;
+  inset-inline-start: 64px;
+  inline-size: 134px;
+  block-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-family-sans);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.085em;
+  line-height: 1;
+  color: #e6eee7;
+  pointer-events: none;
+}
+
+.train-sprite {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+.train-nav {
+  display: flex;
+  align-items: flex-end;
+  margin-inline-start: 18px;
+}
+
+.train-coach-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.train-coach-item {
+  display: flex;
+  margin-inline-start: -6px;
+}
+
+.train-coach-item:first-child {
+  margin-inline-start: 0;
+}
+
+.train-coach {
+  position: relative;
+  inline-size: 174px;
+  block-size: 84px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+  transition: filter var(--duration-fast) var(--ease-standard);
+}
+
+.train-coach:hover:not(.is-active) {
+  filter: brightness(1.06);
+  z-index: 3;
+}
+
+.train-coach.is-active {
+  z-index: 4;
+}
+
+.train-engine:focus-visible,
+.train-coach:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+  border-radius: var(--radius-sm);
+  z-index: 6;
+}
+
+.train-coach-label {
+  position: absolute;
+  inset-block-start: 47.5px;
+  inset-inline: 16px;
+  block-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-family-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  color: #212724;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.train-coach.is-active .train-coach-label {
+  color: #ffb8a2;
+}
+
+/* Light mode only: reverse active/inactive coach label colors to match swapped sprites */
+:root:has(> head > meta[name="color-scheme"][content="light"]) .train-coach-label {
+  color: #ffb8a2;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .train-coach.is-active .train-coach-label {
+  color: #212724;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .train-coach-label {
+    color: #ffb8a2;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .train-coach.is-active .train-coach-label {
+    color: #212724;
+  }
+}
+
+/* Realistic warm front headlamp + subtle track beam on engine (dark mode only) */
+.train-headlight {
+  position: absolute;
+  inset-block-start: 50.5px;
+  inset-inline-start: 12.5px;
+  inline-size: 6px;
+  block-size: 4px;
+  border-radius: 1.5px;
+  background: #fff5d9;
+  box-shadow:
+    0 0 6px 2px rgba(255, 224, 152, 0.78),
+    -2px 0 12px 3px rgba(255, 198, 120, 0.42);
+  pointer-events: none;
+}
+
+.train-headlight::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -15px;
+  inset-inline-end: 4px;
+  inline-size: 112px;
+  block-size: 38px;
+  background: linear-gradient(
+    to left,
+    rgba(255, 232, 178, 0.36) 0%,
+    rgba(255, 206, 134, 0.16) 40%,
+    rgba(255, 190, 110, 0.04) 76%,
+    transparent 100%
+  );
+  clip-path: polygon(100% 42%, 100% 58%, 0% 100%, 0% 0%);
+  filter: blur(2.5px);
+  pointer-events: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .train-headlight {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .train-headlight {
+    display: none;
+  }
+}
+
+/* Coupled right-most Orange Caboose Theme Car with matching 18px coupler gap */
+.train-theme-car {
+  position: relative;
+  flex-shrink: 0;
+  margin-inline-start: 18px;
+  inline-size: 148px;
+  block-size: 84px;
+  z-index: 2;
+}
+
+.train-theme-car::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -24px;
+  inset-block-start: 59px;
+  inline-size: 28px;
+  block-size: 3px;
+  background: #2b3032;
+  border-block: 0.75px solid #151819;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.train-theme-car-controls {
+  position: absolute;
+  inset-block-start: 36px;
+  inset-inline: 23px;
+  block-size: 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-6);
+  justify-content: center;
+}
+
+.train-theme-car .theme-switch {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 2px;
+  width: 100%;
+}
+
+.train-theme-car .theme-switch button {
+  min-inline-size: 0;
+  min-block-size: 24px;
+  color: #241916;
+  border-radius: 3px;
+}
+
+.train-theme-car .theme-switch button:hover {
+  background: rgba(31, 36, 33, 0.16);
+  color: #141816;
+}
+
+.train-theme-car .theme-switch button[aria-pressed="true"] {
+  background: #1f2421;
+  border-color: #1f2421;
+  color: #f4f7f4;
 }
 
 .navbar-brand {
@@ -299,15 +569,6 @@ body::before {
   flex-shrink: 0;
 }
 
-.navbar-reset-btn {
-  color: var(--sidebar-text);
-}
-
-.navbar-reset-btn:hover:not(:disabled) {
-  background: var(--sidebar-hover-bg);
-  color: var(--sidebar-text-strong);
-}
-
 .navbar-mobile-panel {
   border-block-start: 1px solid var(--sidebar-border);
   background: var(--sidebar-bg);
@@ -378,7 +639,7 @@ body::before {
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   padding-block-end: var(--space-4);
@@ -426,16 +687,13 @@ body::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  min-inline-size: 32px;
   min-block-size: 30px;
-  padding: 2px var(--space-2);
+  padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--sidebar-text);
-  font-family: inherit;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 
@@ -482,26 +740,52 @@ body::before {
   cursor: pointer;
 }
 
-.link-btn:hover {
+.link-btn:hover:not(:disabled) {
   color: var(--color-primary);
+}
+
+.link-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Slightly compact train proportions on mid-size 1120px-1320px laptops */
+@media (max-width: 1320px) {
+  .train-engine {
+    inline-size: 204px;
+  }
+  .train-engine-wordmark {
+    inset-inline-start: 56px;
+    inline-size: 120px;
+    font-size: 0.72rem;
+  }
+  .train-coach {
+    inline-size: 152px;
+  }
+  .train-theme-car {
+    inline-size: 132px;
+  }
+  .train-theme-car-controls {
+    inset-inline: 20px;
+  }
 }
 
 /* Responsive Navbar Breakpoints */
 @media (max-width: 1120px) {
+  .train-navbar-inner {
+    justify-content: space-between;
+    padding-inline: var(--space-3);
+  }
+
   .navbar-nav-desktop,
-  .navbar-theme-desktop,
-  .navbar-reset-btn,
-  .navbar-cta-btn {
+  .navbar-theme-desktop {
     display: none;
   }
 
   .btn.mobile-menu-btn,
   .mobile-menu-btn {
     display: inline-flex;
-  }
-
-  .navbar-inner {
-    padding: var(--space-2) var(--space-4);
+    margin-block-end: 20px;
   }
 
   .page-content:not(.is-overview-bleed) {
@@ -511,9 +795,6 @@ body::before {
 }
 
 @media (max-width: 640px) {
-  .navbar-status-badge {
-    display: none;
-  }
   .page-content:not(.is-overview-bleed) {
     padding: var(--space-3);
   }
@@ -759,7 +1040,7 @@ body::before {
   }
 
   /* Navbar: crisp sequential contrast reveal, ZERO glow/shine */
-  .app-shell[data-app-ready="true"] .site-navbar.is-chrome-ready .navbar-link-btn {
+  .app-shell[data-app-ready="true"] .site-navbar.is-chrome-ready .train-coach-label {
     animation: rx-body-line-flash 960ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
     animation-delay: var(--line-delay, 0ms);
   }

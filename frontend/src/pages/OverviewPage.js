@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
+  BrandLogo,
   IconArrowRight,
   IconBolt,
   IconCpu,
@@ -74,6 +75,7 @@ export function OverviewPage({
   latestRun,
   appReady = false,
   initialScrollY = 0,
+  landAtRailnexus = false,
   onRunOptimize,
   optimizing,
   onNavigate,
@@ -103,14 +105,16 @@ export function OverviewPage({
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const useMorphIntro = !reducedMotion;
-  const initialP = Math.max(0, Math.min(1, (initialScrollY || 0) / HERO_SCROLL_RANGE));
+  const initialP = landAtRailnexus
+    ? 1
+    : Math.max(0, Math.min(1, (initialScrollY || 0) / HERO_SCROLL_RANGE));
 
   // Stall-free 60/120fps GPU flow morph (useLayoutEffect avoids any 1-frame hero flash
   // when returning from another tab or refreshing while scrolled into Overview):
   useLayoutEffect(() => {
     if (typeof window === "undefined") return undefined;
 
-    if (initialScrollY > 0 && typeof window.scrollTo === "function") {
+    if (!landAtRailnexus && initialScrollY > 0 && typeof window.scrollTo === "function") {
       window.scrollTo({ top: initialScrollY, behavior: "auto" });
     }
 
@@ -133,12 +137,16 @@ export function OverviewPage({
     }
 
     let rafId = null;
-    const startY = initialScrollY > 0 ? initialScrollY : window.scrollY || 0;
+    const startY = landAtRailnexus
+      ? HERO_TOTAL_RANGE
+      : initialScrollY > 0
+      ? initialScrollY
+      : window.scrollY || 0;
     let currentY = Math.max(0, Math.min(HERO_TOTAL_RANGE, startY));
     let targetY = currentY;
     const navbarEl = document.querySelector(".site-navbar");
 
-    const updateNavbar = () => {
+    const updateNavbar = (animPos = currentY) => {
       if (!navbarEl) return;
       const heroGridEl = heroGridRef.current;
       if (!heroGridEl) {
@@ -147,13 +155,24 @@ export function OverviewPage({
         navbarEl.style.pointerEvents = "auto";
         return;
       }
-      // Reveal the navbar smoothly right as RAILNEXUS glides to the top of the viewport
+      const rawScrollY = window.scrollY || window.pageYOffset || 0;
+      const navH = navbarEl.offsetHeight || 84;
       const gridTop = heroGridEl.getBoundingClientRect().top;
-      const nOpacity = 1 - smoothstep(gridTop, 84, 260);
+      // Symmetric forward & reverse coupling:
+      // Hide immediately whenever the hero train/bay is present (animPos or rawScrollY < HERO_TOTAL_RANGE);
+      // reveal smoothly only once the train has disappeared and RAILNEXUS approaches the top.
+      const trainPresent = animPos < HERO_TOTAL_RANGE - 4 || rawScrollY < HERO_TOTAL_RANGE - 4;
+      const appearEnd = navH + 14;
+      const appearStart = navH + 56;
+      const nOpacity = trainPresent ? 0 : 1 - smoothstep(gridTop, appearEnd, appearStart);
       if (nOpacity >= 0.995) {
         navbarEl.style.opacity = "1";
         navbarEl.style.transform = "translate3d(0, 0, 0)";
         navbarEl.style.pointerEvents = "auto";
+      } else if (nOpacity <= 0.005) {
+        navbarEl.style.opacity = "0";
+        navbarEl.style.transform = "translate3d(0, -14px, 0)";
+        navbarEl.style.pointerEvents = "none";
       } else {
         navbarEl.style.opacity = nOpacity.toFixed(3);
         navbarEl.style.transform = `translate3d(0, ${((1 - nOpacity) * -14).toFixed(1)}px, 0)`;
@@ -223,7 +242,8 @@ export function OverviewPage({
           bgStageEl.style.visibility = "visible";
         } else {
           const bayScale = 1 - ed * 0.36;
-          const bayFade = 1 - smoothstep(departP, 0.35, 0.90);
+          // Stay solid while train exits; fade cleanly once train has cleared out
+          const bayFade = 1 - smoothstep(departP, 0.72, 0.96);
           bgStageEl.style.transform = `translate3d(0, ${(-ed * 32).toFixed(1)}px, 0) scale(${bayScale.toFixed(4)})`;
           bgStageEl.style.opacity = bayFade.toFixed(3);
           bgStageEl.style.visibility = bayFade <= 0.005 ? "hidden" : "visible";
@@ -236,15 +256,15 @@ export function OverviewPage({
           slotTrainEl.style.opacity = "1";
           slotTrainEl.style.visibility = "visible";
         } else {
-          // Gradually reduce opacity from the moment the train leaves until it clears the outer container
-          const trainFade = 1 - smoothstep(departP, 0.02, 0.88);
+          // Stay 100% solid opaque until completely outside the left edge of .hero-console
+          const exited = ed >= 0.92;
           slotTrainEl.style.transform = `translate3d(${(-ed * 112).toFixed(2)}%, ${(ed * 8.0).toFixed(2)}%, 0)`;
-          slotTrainEl.style.opacity = trainFade.toFixed(3);
-          slotTrainEl.style.visibility = trainFade <= 0.005 ? "hidden" : "visible";
+          slotTrainEl.style.opacity = exited ? "0" : "1";
+          slotTrainEl.style.visibility = exited ? "hidden" : "visible";
         }
       }
 
-      const chromeFade = 1 - smoothstep(departP, 0.55, 0.95);
+      const chromeFade = 1 - smoothstep(departP, 0.70, 0.97);
       if (metaBarEl) {
         metaBarEl.style.opacity = chromeFade.toFixed(3);
         metaBarEl.style.visibility = chromeFade <= 0.005 ? "hidden" : "visible";
@@ -266,8 +286,14 @@ export function OverviewPage({
       }
 
       if (lowerBodyEl) {
-        lowerBodyEl.style.transform =
-          shiftPx <= 0.5 ? "" : `translate3d(0, ${(-shiftPx).toFixed(1)}px, 0)`;
+        if (shiftPx <= 0.5) {
+          lowerBodyEl.style.transform = "";
+          lowerBodyEl.style.marginBottom = "";
+        } else {
+          lowerBodyEl.style.transform = `translate3d(0, ${(-shiftPx).toFixed(1)}px, 0)`;
+          // Collapse the empty layout box left behind by translate3d so the footer sits flush
+          lowerBodyEl.style.marginBottom = `${(-shiftPx).toFixed(1)}px`;
+        }
       }
 
       if (heroDividerEl) {
@@ -323,8 +349,8 @@ export function OverviewPage({
         morphTrain.style.transform = tf;
       }
 
-      // Always keep navbar synced to RAILNEXUS position (even past HERO_TOTAL_RANGE)
-      updateNavbar();
+      // Always keep navbar synced to the live hero train & RAILNEXUS position
+      updateNavbar(scrollPos);
     };
 
     const tick = () => {
@@ -340,23 +366,204 @@ export function OverviewPage({
       }
     };
 
+    // Clean bidirectional scroll detent checkpoints:
+    //  1) STOP_FRAME (380px): framed pop-out console right before the train moves
+    //  2) STOP_RAILNEXUS: RAILNEXUS docked right beneath the 84px train navbar
+    // Absorbs the full inertia stream of a single fast flick (unlocks immediately on
+    // a brief 150ms pause, direction reversal, or 1100ms cap) with tolerance matching
+    // so 1px layout jitter never re-locks the user.
+    let lockedStop = null;
+    let unlockedStop = null;
+    let cachedRailStop = null;
+    let lastScrollY = window.scrollY || 0;
+    let lockTimer = null;
+    let lockStartedAt = 0;
+    let lastWheelDir = 0;
+
+    const isSameStop = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 28;
+
+    const clearLockTimer = () => {
+      if (lockTimer !== null) {
+        window.clearTimeout(lockTimer);
+        lockTimer = null;
+      }
+    };
+
+    const releaseLock = () => {
+      clearLockTimer();
+      unlockedStop = lockedStop;
+      lockedStop = null;
+    };
+
+    const scheduleLockRelease = (ms = 150) => {
+      clearLockTimer();
+      lockTimer = window.setTimeout(releaseLock, ms);
+    };
+
+    const refreshStopY = () => {
+      const heroGridEl = heroGridRef.current;
+      if (!heroGridEl) return null;
+      const curY = window.scrollY || window.pageYOffset || 0;
+      if (curY < HERO_TOTAL_RANGE) return cachedRailStop;
+      const navH = navbarEl ? navbarEl.offsetHeight : 84;
+      const nextStop = Math.round(curY + heroGridEl.getBoundingClientRect().top - (navH + 14));
+      cachedRailStop = Math.max(HERO_TOTAL_RANGE + 120, nextStop);
+      return cachedRailStop;
+    };
+
+    const getCheckpoints = () => {
+      const stops = [HERO_SCROLL_RANGE];
+      const railStop = cachedRailStop ?? refreshStopY();
+      if (railStop !== null && railStop > HERO_SCROLL_RANGE + 60) {
+        stops.push(railStop);
+      }
+      return stops;
+    };
+
+    const engageDetent = (stopY, wheelDir = 0) => {
+      lockedStop = stopY;
+      lockStartedAt = performance.now();
+      lastWheelDir = wheelDir;
+      window.scrollTo({ top: stopY, behavior: "auto" });
+      lastScrollY = stopY;
+      targetY = Math.max(0, Math.min(HERO_TOTAL_RANGE, stopY));
+      currentY = targetY;
+      applyFrame(currentY);
+      scheduleLockRelease(150);
+    };
+
+    const onWheel = (e) => {
+      if (e.deltaY === 0) return;
+      const curY = window.scrollY || window.pageYOffset || 0;
+      const dir = e.deltaY > 0 ? 1 : -1;
+
+      if (lockedStop !== null) {
+        const elapsed = performance.now() - lockStartedAt;
+        const reversedDir = lastWheelDir !== 0 && dir !== lastWheelDir;
+        if (elapsed > 1100 || reversedDir) {
+          releaseLock();
+          return;
+        }
+        e.preventDefault();
+        if (Math.abs(curY - lockedStop) > 1) {
+          window.scrollTo({ top: lockedStop, behavior: "auto" });
+        }
+        scheduleLockRelease(150);
+        return;
+      }
+
+      if (unlockedStop !== null && Math.abs(curY - unlockedStop) > 64) {
+        unlockedStop = null;
+      }
+
+      const nextY = curY + e.deltaY;
+      const stops = getCheckpoints();
+      if (dir > 0) {
+        const hit = stops.find(
+          (s) => !isSameStop(s, unlockedStop) && curY <= s + 2 && nextY > s
+        );
+        if (hit !== undefined) {
+          e.preventDefault();
+          engageDetent(hit, dir);
+        }
+      } else {
+        const hit = [...stops]
+          .reverse()
+          .find((s) => !isSameStop(s, unlockedStop) && curY >= s - 2 && nextY < s);
+        if (hit !== undefined) {
+          e.preventDefault();
+          engageDetent(hit, dir);
+        }
+      }
+    };
+
     const onScroll = () => {
       const sy = window.scrollY || window.pageYOffset || 0;
+      if (sy >= HERO_TOTAL_RANGE) {
+        refreshStopY();
+      }
+
+      if (lockedStop !== null) {
+        if (performance.now() - lockStartedAt > 1100) {
+          releaseLock();
+        } else {
+          if (Math.abs(sy - lockedStop) > 1) {
+            window.scrollTo({ top: lockedStop, behavior: "auto" });
+          }
+          lastScrollY = lockedStop;
+          return;
+        }
+      }
+
+      if (unlockedStop !== null && Math.abs(sy - unlockedStop) > 64) {
+        unlockedStop = null;
+      }
+
+      // Catch sudden scrollbar drags / Home / End key jumps
+      const stops = getCheckpoints();
+      if (sy > lastScrollY + 24) {
+        const hit = stops.find(
+          (s) => !isSameStop(s, unlockedStop) && lastScrollY < s - 16 && sy > s
+        );
+        if (hit !== undefined) {
+          engageDetent(hit, 1);
+          return;
+        }
+      } else if (sy < lastScrollY - 24) {
+        const hit = [...stops]
+          .reverse()
+          .find((s) => !isSameStop(s, unlockedStop) && lastScrollY > s + 16 && sy < s);
+        if (hit !== undefined) {
+          engageDetent(hit, -1);
+          return;
+        }
+      }
+
+      lastScrollY = sy;
       targetY = Math.max(0, Math.min(HERO_TOTAL_RANGE, sy));
-      updateNavbar();
+      updateNavbar(Math.min(currentY, sy));
       if (rafId === null) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const onResize = () => {
+      cachedRailStop = null;
       applyFrame(currentY);
+      refreshStopY();
     };
 
     applyFrame(currentY);
+    if (landAtRailnexus) {
+      // Measure live RAILNEXUS top after Phase B transforms settle and jump cleanly there
+      const heroGridEl = heroGridRef.current;
+      const navH = navbarEl ? navbarEl.offsetHeight : 76;
+      if (heroGridEl && typeof window.scrollTo === "function") {
+        window.scrollTo({ top: HERO_TOTAL_RANGE, behavior: "auto" });
+        const stopY = Math.max(
+          HERO_TOTAL_RANGE,
+          Math.round(HERO_TOTAL_RANGE + heroGridEl.getBoundingClientRect().top - (navH + 14))
+        );
+        cachedRailStop = stopY;
+        unlockedStop = stopY;
+        window.scrollTo({ top: stopY, behavior: "auto" });
+        lastScrollY = stopY;
+        try {
+          window.sessionStorage.setItem("rx_scroll_overview", String(stopY));
+        } catch {
+          // ignore storage errors
+        }
+        updateNavbar();
+      }
+    } else if ((window.scrollY || 0) >= HERO_TOTAL_RANGE) {
+      refreshStopY();
+    }
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
+      clearLockTimer();
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
@@ -366,7 +573,7 @@ export function OverviewPage({
         navbarEl.style.pointerEvents = "";
       }
     };
-  }, [useMorphIntro, initialScrollY]);
+  }, [useMorphIntro, initialScrollY, landAtRailnexus]);
 
   // Play micro-flash ticks in exact sync with every Hero section line reveal
   useEffect(() => {
@@ -466,7 +673,7 @@ export function OverviewPage({
               </button>
               <span className="hero-train-spec">
                 <FlashText
-                  text="BZA to VSKP · 20 Sections · 25 kV OHE Corridor"
+                  text="BZA to VSKP · 20 Sections · 25 kV OHE"
                   baseDelayMs={500}
                   stepMs={60}
                 />
@@ -491,16 +698,32 @@ export function OverviewPage({
         <RevealSection as="section" className="hero-console" aria-labelledby="hero-title">
           <div ref={consoleBgRef} className="hero-console-bg" aria-hidden="true" />
           <div ref={metaBarRef} className="hero-meta-bar">
-            <FlashText text="Corridor Block Control · SIH26027" baseDelayMs={0} stepMs={85} />
-            <FlashText
-              text={
-                run
-                  ? `RUN ${run.id} · ${formatWindow(run.horizon_start_min, run.horizon_end_min)}`
-                  : "No Active Plan"
-              }
-              baseDelayMs={220}
-              stepMs={85}
-            />
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+              <BrandLogo size={16} aria-hidden="true" />
+              <FlashText text="Corridor Block Control · SIH26027" baseDelayMs={0} stepMs={85} />
+            </span>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+              <FlashText
+                text={
+                  run
+                    ? `RUN ${run.id} · ${formatWindow(run.horizon_start_min, run.horizon_end_min)}`
+                    : "No Active Plan"
+                }
+                baseDelayMs={220}
+                stepMs={85}
+              />
+              {run ? (
+                <button
+                  type="button"
+                  className={run.validation_passed ? "badge badge-success" : "badge badge-error"}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => onNavigate("validation")}
+                  title="Open safety validation & approval"
+                >
+                  {run.validation_passed ? "Safety Verified" : "Constraint Issue"}
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {/* Exact Target Slot: inset orange wall + unclipped pop-out transparent train PNG */}
@@ -530,8 +753,8 @@ export function OverviewPage({
               loading="eager"
             />
             <figcaption ref={captionRef} className="hero-train-caption">
-              <span className="hero-train-badge">RN-05 Maintenance Consist</span>
-              <span className="hero-train-spec">BZA to VSKP · 20 Sections · 25 kV OHE Corridor</span>
+              <span className="hero-train-badge">RN-05 Consist</span>
+              <span className="hero-train-spec">BZA to VSKP · 20 Sections · 25 kV OHE</span>
             </figcaption>
           </figure>
 
@@ -540,15 +763,18 @@ export function OverviewPage({
           {/* Golden Major Segment (61.8%) */}
           <div className="hero-left">
             <div className="hero-headline-block">
-              <h1 id="hero-title" className="hero-display">
-                <FlashText text="RAILNEXUS" baseDelayMs={720} stepMs={120} />
-              </h1>
+              <div className="hero-title-lockup">
+                <BrandLogo className="hero-title-logo" decorative={true} />
+                <h1 id="hero-title" className="hero-display">
+                  <FlashText text="RAILNEXUS" baseDelayMs={720} stepMs={120} />
+                </h1>
+              </div>
               <div className="hero-subline">
-                <FlashText text="Coordinated Railway Maintenance Block Planning" baseDelayMs={980} stepMs={85} />
+                <FlashText text="Coordinated Track Maintenance" baseDelayMs={980} stepMs={85} />
               </div>
               <p className="hero-lead">
                 <FlashText
-                  text="Synchronizes Engineering, S&T, and TRD possession requests along the Vijayawada to Visakhapatnam corridor using compatibility graphs, ML risk estimates, and Google OR-Tools CP-SAT optimization."
+                  text="Plans Engineering, S&T, and TRD blocks on the BZA to VSKP corridor using ML risk scores and OR-Tools CP-SAT."
                   baseDelayMs={1350}
                   stepMs={48}
                   maxDelayMs={1200}
@@ -588,10 +814,10 @@ export function OverviewPage({
             <div className="hero-timeline-shell" aria-label="Active schedule phase preview">
               <div className="hero-timeline-headers">
                 <span className="hero-phase-label-orange">
-                  Phase 1: TRD Isolation &amp; Critical Windows
+                  Phase 1: TRD Critical
                 </span>
                 <span className="hero-phase-label-celadon">
-                  Phase 2: ENG &amp; S&amp;T Coordinated Possessions
+                  Phase 2: ENG &amp; S&amp;T Shared
                 </span>
               </div>
               <div className="hero-timeline-track">
@@ -673,14 +899,14 @@ export function OverviewPage({
               <div className="telemetry-plate-foot">
                 <strong>
                   <FlashText
-                    text={`${counts.trains_delayed ?? 0} Delayed Train Slots`}
+                    text={`${counts.trains_delayed ?? 0} Delayed Trains`}
                     baseDelayMs={1840}
                     stepMs={75}
                   />
                 </strong>
                 <span>
                   <FlashText
-                    text={`Safety: ${safetyDisplay} Checks`}
+                    text={`${safetyDisplay} Safety Checks`}
                     baseDelayMs={2060}
                     stepMs={65}
                   />
@@ -706,20 +932,20 @@ export function OverviewPage({
             <FlashText text={run ? String(run.shared_block_count) : "--"} />
           </div>
           <div className="kpi-foot">
-            <FlashText text="Compatible multi-department possessions" stepMs={28} />
+            <FlashText text="Multi-department groups" stepMs={28} />
           </div>
         </article>
 
         <article className="kpi-card">
           <div className="kpi-label">
-            <FlashText text="Net Line Downtime" />
+            <FlashText text="Net Downtime" />
             <IconTimeline size={16} style={{ color: "var(--color-sage-text)" }} />
           </div>
           <div className="kpi-value">
             <FlashText text={run ? `${run.total_downtime_min}m` : "--"} />
           </div>
           <div className="kpi-foot">
-            <FlashText text="Merged union of section block windows" stepMs={28} />
+            <FlashText text="Combined track windows" stepMs={28} />
           </div>
         </article>
 
@@ -733,7 +959,7 @@ export function OverviewPage({
           </div>
           <div className="kpi-foot">
             <FlashText
-              text={`${counts.crews_total ?? 30} crews · ${counts.equipment_total ?? 15} equipment units`}
+              text={`${counts.crews_total ?? 30} crews · ${counts.equipment_total ?? 15} units`}
               stepMs={28}
             />
           </div>
@@ -741,7 +967,7 @@ export function OverviewPage({
 
         <article className="kpi-card">
           <div className="kpi-label">
-            <FlashText text="Safety Validation" />
+            <FlashText text="Safety" />
             <IconShield
               size={16}
               style={{ color: run?.validation_passed ? "var(--color-success)" : "var(--color-error)" }}
@@ -754,8 +980,8 @@ export function OverviewPage({
             <FlashText
               text={
                 run?.validation_passed
-                  ? "Zero hard constraint violations"
-                  : `${run?.validation_summary?.total_violations ?? 0} violation(s) flagged`
+                  ? "No rule violations"
+                  : `${run?.validation_summary?.total_violations ?? 0} violation(s)`
               }
               stepMs={28}
             />
@@ -769,12 +995,12 @@ export function OverviewPage({
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="dept-chart-heading">
-                <FlashText text="Planned vs. Actual & ML-Predicted Duration" />
+                <FlashText text="Task Duration Comparison" />
               </h2>
               <span className="card-subtitle">
-                Trained on {counts.execution_history ?? 0} historical maintenance executions (GBR R² ={" "}
+                {counts.execution_history ?? 0} records · GBR R² ={" "}
                 {overview?.ml_summary?.duration_model?.r2 ?? "--"}, MAE ={" "}
-                {overview?.ml_summary?.duration_model?.mae_min ?? "--"} min)
+                {overview?.ml_summary?.duration_model?.mae_min ?? "--"}m
               </span>
             </div>
             <button
@@ -818,10 +1044,10 @@ export function OverviewPage({
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="pipeline-heading">
-                <FlashText text="Six-Agent Orchestration Trace" />
+                <FlashText text="Pipeline Trace" />
               </h2>
               <span className="card-subtitle">
-                Deterministic workflow execution for {run ? run.id : "latest run"}
+                {run ? run.id : "Latest run"}
               </span>
             </div>
             <IconCpu size={17} style={{ color: "var(--color-sage-text)" }} />
@@ -869,15 +1095,15 @@ export function OverviewPage({
         <div className="card-header">
           <div className="card-title-group">
             <h2 id="high-risk-heading">
-              <FlashText text="Highest-Priority Maintenance Requests" />
+              <FlashText text="Priority Requests" />
             </h2>
             <span className="card-subtitle">
-              Ranked by scikit-learn RandomForest risk score and deadline urgency ({counts.requests_pending ?? 0} pending across {counts.sections ?? 20} sections)
+              {counts.requests_pending ?? 0} pending across {counts.sections ?? 20} sections
             </span>
           </div>
           <div style={{ display: "flex", gap: "var(--space-2)" }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenNewRequest}>
-              + Submit Request
+              + New Request
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate("planning")}>
               <span>Open Gantt Plan</span>
@@ -951,7 +1177,7 @@ export function OverviewPage({
       {run ? (
         <div style={{ fontSize: "var(--font-size-xs)", color: "var(--color-text-muted)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "var(--space-2)" }}>
           <span>
-            Prototype dataset: 20 SCR/ECoR geography sections with deterministically generated synthetic maintenance, crew, equipment, and delay records (seed=42).
+            Synthetic dataset · 20 BZA to VSKP sections (seed=42).
           </span>
           <span className="mono">
             Horizon {formatWindow(run.horizon_start_min, run.horizon_end_min)} · {run.approval_status}

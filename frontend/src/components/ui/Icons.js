@@ -20,42 +20,47 @@ function Svg({ size = 16, strokeWidth = 1.65, className, children, style }) {
   );
 }
 
+/* Asymmetric signal-console frame mirroring the golden-ratio desk layout */
 export const IconGrid = (p) => (
   <Svg {...p}>
-    <rect x="3" y="3" width="7" height="7" />
-    <rect x="14" y="3" width="7" height="7" />
-    <rect x="3" y="14" width="7" height="7" />
-    <rect x="14" y="14" width="7" height="7" />
+    <rect x="3" y="3.5" width="18" height="17" />
+    <path d="M3 9.5h18M13.5 9.5v11" />
+    <rect x="5.5" y="5.8" width="5" height="1.6" fill="currentColor" stroke="none" />
   </Svg>
 );
 
+/* Railway turnout switchpoint: straight main line + diverging junction */
 export const IconRoute = (p) => (
   <Svg {...p}>
-    <path d="M4 18h4l8-12h4" />
-    <circle cx="4" cy="18" r="1.5" />
-    <circle cx="20" cy="6" r="1.5" />
-    <path d="M4 6h4M16 18h4" />
+    <path d="M2.5 16.5h19" />
+    <path d="M7 16.5L15 7.5h6.5" />
+    <rect x="17.5" y="6" width="3" height="3" fill="currentColor" stroke="none" />
+    <path d="M5 14v5M12 14v5" />
   </Svg>
 );
 
+/* Interlocking Gantt possession bars on vertical clock hairlines */
 export const IconTimeline = (p) => (
   <Svg {...p}>
-    <path d="M3 5h18M3 19h18" />
-    <rect x="4" y="8" width="9" height="3" />
-    <rect x="11" y="13" width="9" height="3" />
+    <path d="M4 4v16M12 4v16M20 4v16" opacity="0.45" />
+    <rect x="4" y="6.5" width="9" height="3.2" fill="currentColor" stroke="none" />
+    <rect x="9" y="12.5" width="11" height="3.2" />
   </Svg>
 );
 
+/* Orthogonal stepped delay-shift waveform (not a generic ECG pulse) */
 export const IconPulse = (p) => (
   <Svg {...p}>
-    <path d="M2 12h4l3-7 4 14 3-7h6" />
+    <path d="M2.5 15.5h5v-7h5.5v10h4.5v-5h4" />
+    <rect x="10.5" y="7" width="2.4" height="2.4" fill="currentColor" stroke="none" />
   </Svg>
 );
 
+/* Chamfered rail interlocking signal plate with key verification mark */
 export const IconShield = (p) => (
   <Svg {...p}>
-    <path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6l8-3z" />
-    <path d="M8.5 12l2.3 2.3L15.8 9" />
+    <polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8" />
+    <path d="M8.5 12.2l2.6 2.6 4.7-5.4" />
   </Svg>
 );
 
@@ -78,30 +83,41 @@ export const IconMenu = (p) => (
   </Svg>
 );
 
+/* Light mode: industrial beacon reticle (solid core + broken cardinal ring) */
 export const IconSun = (p) => (
   <Svg {...p}>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" />
+    <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
+    <path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21" />
+    <path d="M7.5 7.5a6.4 6.4 0 0 1 9 0M16.5 16.5a6.4 6.4 0 0 1-9 0" strokeOpacity="0.65" />
   </Svg>
 );
 
+/* Dark mode: precision notched lunar eclipse disk */
 export const IconMoon = (p) => (
   <Svg {...p}>
-    <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
+    <path
+      d="M17.8 14.6A6.8 6.8 0 0 1 9.4 6.2a7.5 7.5 0 1 0 8.4 8.4z"
+      fill="currentColor"
+      stroke="none"
+    />
+    <path d="M16.5 4.5v3M15 6h3" />
   </Svg>
 );
 
+/* Auto / System mode: Braun-style split contrast dial */
 export const IconDisplay = (p) => (
   <Svg {...p}>
-    <rect x="3" y="4" width="18" height="12" />
-    <path d="M8 20h8M12 16v4" />
+    <circle cx="12" cy="12" r="7.5" />
+    <path d="M12 4.5A7.5 7.5 0 0 1 12 19.5V4.5z" fill="currentColor" stroke="none" />
+    <path d="M12 2v1.5M12 20.5V22" />
   </Svg>
 );
 
+/* Circular instrument recalibration arc */
 export const IconReset = (p) => (
   <Svg {...p}>
-    <path d="M4 12a8 8 0 1 1 2.3 5.6" />
-    <path d="M4 7v5h5" />
+    <path d="M4.5 12A7.5 7.5 0 1 0 6.8 6.6L4.5 9" />
+    <path d="M4.5 4.5V9H9" />
   </Svg>
 );
 
@@ -220,3 +236,19 @@ export const IconArrowRight = (p) => (
     <path d="M4 12h15M13 6l6 6-6 6" />
   </Svg>
 );
+
+/* Official RAILNEXUS Compass Rose Brand Logo (orange #FE704B, celadon #C4D8C6, dark #3A3D3A) */
+export function BrandLogo({ size = 22, className, style, decorative = true }) {
+  return (
+    <img
+      src={`${process.env.PUBLIC_URL || ""}/logo.svg`}
+      width={size}
+      height={size}
+      alt={decorative ? "" : "RAILNEXUS"}
+      aria-hidden={decorative ? "true" : undefined}
+      className={className}
+      draggable="false"
+      style={{ flexShrink: 0, display: "block", objectFit: "contain", ...style }}
+    />
+  );
+}

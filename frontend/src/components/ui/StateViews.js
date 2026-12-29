@@ -1,10 +1,14 @@
 import React from "react";
-import { IconAlert, IconClose, IconInfo, IconPass, IconReset } from "./Icons";
+import { BrandLogo, IconAlert, IconClose, IconInfo, IconPass, IconReset } from "./Icons";
 
 export function LoadingState({ label = "Loading corridor data..." }) {
   return (
     <div role="status" aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
       <span className="visually-hidden">{label}</span>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)", color: "var(--color-text-secondary)", fontFamily: "var(--font-family-mono)", fontSize: "var(--font-size-xs)", letterSpacing: "var(--letter-spacing-caps)", textTransform: "uppercase" }}>
+        <BrandLogo size={20} aria-hidden="true" />
+        <span>RAILNEXUS · Loading corridor</span>
+      </div>
       <div className="kpi-grid">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="kpi-card">

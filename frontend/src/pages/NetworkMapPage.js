@@ -243,7 +243,7 @@ export function NetworkMapPage({ sections, resolvedDark, onNavigate }) {
           <h1><FlashText text="Railway Network Map" /></h1>
           <p>
             <FlashText
-              text="Spatial corridor view of Vijayawada-Visakhapatnam sections, scheduled maintenance possessions, shared blocks, and delayed train movements."
+              text="BZA to VSKP sections, scheduled blocks, and delayed trains."
               stepMs={16}
             />
           </p>

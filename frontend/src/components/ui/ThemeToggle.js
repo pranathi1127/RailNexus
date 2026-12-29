@@ -79,30 +79,30 @@ export function ThemeToggle({ scheme, onChange }) {
     <div className="theme-switch" role="group" aria-label="Color theme preference">
       <button
         type="button"
-        aria-pressed={scheme === "system"}
-        onClick={() => onChange("system")}
-        title="Follow system appearance"
+        aria-pressed={scheme === "light"}
+        aria-label="Light theme"
+        onClick={() => onChange("light")}
+        title="Light theme"
       >
-        <IconDisplay size={13} />
-        <span>Auto</span>
+        <IconSun size={15} />
       </button>
       <button
         type="button"
-        aria-pressed={scheme === "light"}
-        onClick={() => onChange("light")}
-        title="Light operations desk theme"
+        aria-pressed={scheme === "system"}
+        aria-label="System theme"
+        onClick={() => onChange("system")}
+        title="System theme"
       >
-        <IconSun size={13} />
-        <span>Light</span>
+        <IconDisplay size={15} />
       </button>
       <button
         type="button"
         aria-pressed={scheme === "dark"}
+        aria-label="Dark theme"
         onClick={() => onChange("dark")}
-        title="Dark night-shift theme"
+        title="Dark theme"
       >
-        <IconMoon size={13} />
-        <span>Dark</span>
+        <IconMoon size={15} />
       </button>
     </div>
   );

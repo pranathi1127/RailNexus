@@ -585,6 +585,20 @@
   gap: var(--space-2);
 }
 
+.hero-title-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.65rem, 1.35vw, 1.1rem);
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+}
+
+.hero-title-logo {
+  inline-size: clamp(2.85rem, 2.05rem + 3.2vw, 4.85rem);
+  block-size: clamp(2.85rem, 2.05rem + 3.2vw, 4.85rem);
+  flex-shrink: 0;
+}
+
 .hero-display {
   font-size: var(--font-size-display);
   font-weight: var(--font-weight-bold);
@@ -1588,7 +1602,18 @@ input[type="range"] {
    #C4D8C6 dominant canvas · crisp #282828 structural frames · #FE704B hero pop
    ========================================================================== */
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-console-bg,
-:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-grid,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-grid {
+  background-color: var(--color-surface);
+  background-image:
+    var(--surface-sheen),
+    repeating-linear-gradient(to right,
+      transparent,
+      transparent 16px,
+      rgba(40, 40, 40, 0.08) 16px,
+      rgba(40, 40, 40, 0.08) 19px);
+  border: 1.5px solid var(--raw-text-primary-light);
+}
+
 :root:has(> head > meta[name="color-scheme"][content="light"]) .card,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .kpi-card {
   background-color: var(--color-surface);
@@ -1647,7 +1672,18 @@ input[type="range"] {
 @media (prefers-color-scheme: light) {
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-console-bg,
-  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-grid,
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-grid {
+    background-color: var(--color-surface);
+    background-image:
+      var(--surface-sheen),
+      repeating-linear-gradient(to right,
+        transparent,
+        transparent 16px,
+        rgba(40, 40, 40, 0.08) 16px,
+        rgba(40, 40, 40, 0.08) 19px);
+    border: 1.5px solid var(--raw-text-primary-light);
+  }
+
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .card,
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .kpi-card {
     background-color: var(--color-surface);

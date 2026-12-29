@@ -129,23 +129,32 @@ export function ValidationPage({
           <h1><FlashText text="Validation, Benchmarks & Approval" /></h1>
           <p>
             <FlashText
-              text="Independent hard-constraint safety verification, authorized human-in-the-loop approval, reproducible solver comparisons, and ML diagnostics."
+              text="Safety rule checks, approval sign-off, benchmarks, and ML diagnostics."
               stepMs={16}
             />
           </p>
         </div>
         {latestRun ? (
-          <span
-            className={
-              latestRun.approval_status === "Approved"
-                ? "badge badge-success"
-                : latestRun.approval_status === "Revision Requested"
-                ? "badge badge-warning"
-                : "badge badge-info"
-            }
-          >
-            {latestRun.approval_status}
-          </span>
+          <div className="page-actions">
+            <span
+              className={
+                latestRun.validation_passed ? "badge badge-success" : "badge badge-error"
+              }
+            >
+              {latestRun.validation_passed ? "Safety Verified" : "Constraint Issue"}
+            </span>
+            <span
+              className={
+                latestRun.approval_status === "Approved"
+                  ? "badge badge-success"
+                  : latestRun.approval_status === "Revision Requested"
+                  ? "badge badge-warning"
+                  : "badge badge-info"
+              }
+            >
+              {latestRun.approval_status}
+            </span>
+          </div>
         ) : null}
       </RevealSection>
 
