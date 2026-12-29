@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   IconClose,
   IconGrid,
@@ -34,12 +34,21 @@ export function AppShell({
   appReady = false,
   children,
 }) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState(null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const handleNav = (id) => {
     onNavigate(id);
-    setDrawerOpen(false);
+    setMenuOpen(false);
   };
 
   return (
@@ -49,156 +58,162 @@ export function AppShell({
         Skip to main content
       </a>
 
-      {drawerOpen ? (
-        <div
-          className="drawer-scrim"
-          aria-hidden="true"
-          onClick={() => setDrawerOpen(false)}
-        />
-      ) : null}
-
-      <aside
-        className={`sidebar ${drawerOpen ? "is-open" : ""} ${appReady ? "is-chrome-ready" : ""}`}
-        aria-label="Workspace navigation"
-      >
-        <div className="sidebar-brand" style={{ justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+      <header className={`site-navbar ${appReady ? "is-chrome-ready" : ""}`}>
+        <div className="navbar-inner">
+          <div className="navbar-brand">
             <div className="brand-mark" aria-hidden="true">
-              <IconRail size={20} strokeWidth={1.9} />
+              <IconRail size={19} strokeWidth={1.9} />
             </div>
-            <div>
-              <div className="brand-wordmark">RAILNEXUS</div>
-              <div className="brand-subtitle">SIH26027</div>
-            </div>
-          </div>
-          {drawerOpen ? (
-            <button
-              type="button"
-              className="btn btn-ghost btn-icon"
-              aria-label="Close navigation menu"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <IconClose size={18} />
-            </button>
-          ) : null}
-        </div>
-
-        <nav className="sidebar-nav" aria-label="Primary">
-          <div className="nav-section-label">Control Desk</div>
-          <ul className="nav-list">
-            {NAV_ITEMS.map((item, idx) => {
-              const Icon = item.icon;
-              const isCurrent = activeView === item.id;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="nav-item-btn"
-                    style={{ "--line-delay": `${idx * 130}ms` }}
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => handleNav(item.id)}
-                  >
-                    <Icon size={17} strokeWidth={isCurrent ? 2.2 : 1.8} aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="sidebar-footer">
-          <div
-            style={{
-              fontSize: "var(--font-size-xs)",
-              color: "var(--color-text-muted)",
-              paddingInline: "var(--space-1)",
-            }}
-          >
-            Display theme
-          </div>
-          <ThemeToggle scheme={themeScheme} onChange={onThemeChange} />
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            style={{ justifyContent: "flex-start", marginTop: 4 }}
-            onClick={onResetDataset}
-            disabled={resetting}
-          >
-            <IconReset size={14} className={resetting ? "spin" : ""} />
-            <span>{resetting ? "Resetting..." : "Reset Demo Dataset"}</span>
-          </button>
-        </div>
-      </aside>
-
-      <div className="main-column">
-        <header className={`topbar ${appReady ? "is-chrome-ready" : ""}`}>
-          <div className="topbar-left">
-            <button
-              type="button"
-              className="btn btn-secondary btn-icon mobile-menu-btn"
-              aria-label="Open navigation menu"
-              aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen((v) => !v)}
-            >
-              <IconMenu size={18} />
-            </button>
-            <div className="topbar-meta">
-              <div className="topbar-corridor">
-                {corridorName || "Vijayawada – Visakhapatnam Trunk Corridor"}
-              </div>
-              <div className="topbar-sub">
-                <span>SCR / ECoR Prototype · 20 Sections</span>
-                {latestRun ? (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="mono">Active Plan: {latestRun.id}</span>
-                  </>
-                ) : null}
-              </div>
+            <div className="navbar-brand-text">
+              <span className="brand-wordmark">RAILNEXUS</span>
+              <span className="brand-subtitle">SIH26027</span>
             </div>
           </div>
 
-          <div className="topbar-right">
+          <nav className="navbar-nav-desktop" aria-label="Primary">
+            <ul className="navbar-links">
+              {NAV_ITEMS.map((item, idx) => {
+                const Icon = item.icon;
+                const isCurrent = activeView === item.id;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="navbar-link-btn"
+                      style={{ "--line-delay": `${idx * 95}ms` }}
+                      aria-current={isCurrent ? "page" : undefined}
+                      onClick={() => handleNav(item.id)}
+                    >
+                      <Icon size={15} strokeWidth={isCurrent ? 2.1 : 1.7} />
+                      <span>{item.short}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="navbar-actions">
+            <div className="navbar-theme-desktop">
+              <ThemeToggle scheme={themeScheme} onChange={onThemeChange} />
+            </div>
+
             {latestRun ? (
               <span
-                style={{ "--line-delay": "220ms" }}
                 className={
                   latestRun.validation_passed
-                    ? "badge badge-success"
-                    : "badge badge-error"
+                    ? "badge badge-success navbar-status-badge"
+                    : "badge badge-error navbar-status-badge"
                 }
               >
                 {latestRun.validation_passed ? "Safety Verified" : "Constraint Issue"}
               </span>
             ) : null}
+
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              style={{ "--line-delay": "340ms" }}
+              className="btn btn-ghost btn-icon navbar-reset-btn"
+              onClick={onResetDataset}
+              disabled={resetting}
+              aria-label="Reset demo dataset"
+              title="Reset demo dataset"
+            >
+              <IconReset size={15} className={resetting ? "spin" : ""} />
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-sm navbar-cta-btn"
               onClick={onOpenNewRequest}
             >
               + New Request
             </button>
-          </div>
-        </header>
 
-        <main id="main-content" className="page-content" tabIndex={-1}>
-          {children}
-        </main>
-
-        <footer className="app-footer">
-          <span>RAILNEXUS (SIH26027) · Decision-support prototype using synthetic operational records.</span>
-          <div className="app-footer-links">
-            <button type="button" className="link-btn" onClick={() => setLegalDoc("terms")}>
-              Terms of Use
-            </button>
-            <button type="button" className="link-btn" onClick={() => setLegalDoc("privacy")}>
-              Privacy Policy
+            <button
+              type="button"
+              className="btn btn-secondary btn-icon mobile-menu-btn"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-panel"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              {menuOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
             </button>
           </div>
-        </footer>
-      </div>
+        </div>
+
+        {menuOpen ? (
+          <div id="mobile-nav-panel" className="navbar-mobile-panel">
+            <nav aria-label="Mobile navigation">
+              <ul className="navbar-mobile-links">
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const isCurrent = activeView === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="navbar-mobile-btn"
+                        aria-current={isCurrent ? "page" : undefined}
+                        onClick={() => handleNav(item.id)}
+                      >
+                        <Icon size={16} strokeWidth={isCurrent ? 2.1 : 1.7} />
+                        <span>{item.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="navbar-mobile-meta">
+              <ThemeToggle scheme={themeScheme} onChange={onThemeChange} />
+              <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    onResetDataset();
+                    setMenuOpen(false);
+                  }}
+                  disabled={resetting}
+                >
+                  <IconReset size={14} className={resetting ? "spin" : ""} />
+                  <span>{resetting ? "Resetting..." : "Reset Dataset"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    onOpenNewRequest();
+                    setMenuOpen(false);
+                  }}
+                >
+                  + New Request
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </header>
+
+      <main id="main-content" className="page-content" tabIndex={-1}>
+        {children}
+      </main>
+
+      <footer className="app-footer">
+        <span>
+          RAILNEXUS (SIH26027) · {corridorName || "Vijayawada – Visakhapatnam Trunk Corridor"} · Decision-support prototype using synthetic operational records.
+        </span>
+        <div className="app-footer-links">
+          <button type="button" className="link-btn" onClick={() => setLegalDoc("terms")}>
+            Terms of Use
+          </button>
+          <button type="button" className="link-btn" onClick={() => setLegalDoc("privacy")}>
+            Privacy Policy
+          </button>
+        </div>
+      </footer>
 
       <LegalDialog docType={legalDoc} onClose={() => setLegalDoc(null)} />
     </div>

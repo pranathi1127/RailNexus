@@ -1,18 +1,60 @@
 /**
- * Tiny precision Web Audio micro-flash sound engine.
- * - Ultra-brief filtered relay click + subtle crisp flash transient (~32ms).
- * - Always active (respecting prefers-reduced-motion).
- * - Auto-unlocks on first user gesture and fires a crisp catch-up hero tick sequence
- *   if the initial hero reveal occurred while browser autoplay was still locked.
+ * Audio playback engine for the cropped 0.5s camera-flash sound effect
+ * (`/camera-flash-0.5s.wav`), decoded via Web Audio API for low-latency playback.
+ * - Preloads the audio bytes immediately on startup.
+ * - Unlocks on first user gesture (browser autoplay policy).
+ * - Fires the pending Hero cue on unlock if the Hero appeared while audio was locked.
+ * - Respects prefers-reduced-motion.
  */
+
+const FLASH_SFX_URL = "/camera-flash-0.5s.wav";
 
 class RevealSoundEngine {
   constructor() {
     this.ctx = null;
-    this.noiseBuffer = null;
+    this.rawBytes = null;
+    this.buffer = null;
+    this.loadingPromise = null;
     this.unlocked = false;
     this.lastPlayedAt = 0;
     this.pendingHeroCallback = null;
+
+    if (typeof window !== "undefined") {
+      this._preload();
+    }
+  }
+
+  _preload() {
+    if (this.loadingPromise || typeof fetch === "undefined") return this.loadingPromise;
+    this.loadingPromise = fetch(FLASH_SFX_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Audio fetch failed (${res.status})`);
+        return res.arrayBuffer();
+      })
+      .then((bytes) => {
+        this.rawBytes = bytes;
+        if (this.ctx && !this.buffer) {
+          return this._decode();
+        }
+        return undefined;
+      })
+      .catch(() => {
+        // Ignore network/test environment errors silently
+      });
+    return this.loadingPromise;
+  }
+
+  _decode() {
+    if (!this.ctx || !this.rawBytes || this.buffer) return Promise.resolve();
+    const copy = this.rawBytes.slice(0);
+    return this.ctx
+      .decodeAudioData(copy)
+      .then((decoded) => {
+        this.buffer = decoded;
+      })
+      .catch(() => {
+        // Ignore decode errors
+      });
   }
 
   queueHeroIfLocked(cb) {
@@ -27,32 +69,37 @@ class RevealSoundEngine {
     if (typeof window === "undefined") return;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
+
     if (!this.ctx) {
       try {
         this.ctx = new AudioCtx();
-        const len = Math.floor(this.ctx.sampleRate * 0.04);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i += 1) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
-        }
-        this.noiseBuffer = buf;
       } catch (_) {
         return;
       }
     }
-    const triggerPending = () => {
+
+    const finalize = () => {
       this.unlocked = true;
-      if (this.pendingHeroCallback && this.ctx && this.ctx.state === "running") {
-        const cb = this.pendingHeroCallback;
-        this.pendingHeroCallback = null;
-        cb();
+      const playPending = () => {
+        if (this.pendingHeroCallback && this.ctx && this.ctx.state === "running") {
+          const cb = this.pendingHeroCallback;
+          this.pendingHeroCallback = null;
+          cb();
+        }
+      };
+      if (this.buffer) {
+        playPending();
+      } else {
+        (this.loadingPromise || this._preload() || Promise.resolve())
+          .then(() => this._decode())
+          .then(playPending);
       }
     };
+
     if (this.ctx.state === "suspended") {
-      this.ctx.resume().then(triggerPending).catch(() => {});
+      this.ctx.resume().then(finalize).catch(() => {});
     } else {
-      triggerPending();
+      finalize();
     }
   }
 
@@ -68,51 +115,25 @@ class RevealSoundEngine {
     }
   }
 
-  playLineTick(indexOffset = 0, force = false) {
-    if (!this.unlocked || !this.ctx) return;
+  playLineTick(_indexOffset = 0, force = false) {
+    if (!this.unlocked || !this.ctx || !this.buffer) return;
     if (this._prefersReducedMotion()) return;
     if (this.ctx.state !== "running") return;
 
     const nowMs = performance.now();
-    if (!force && nowMs - this.lastPlayedAt < 105) return;
+    // Rate-limit cleanly so the 0.5s camera flash clip stays crisp without muddy stacking
+    if (!force && nowMs - this.lastPlayedAt < 210) return;
     this.lastPlayedAt = nowMs;
 
-    const t = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.buffer;
 
-    if (this.noiseBuffer) {
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = this.noiseBuffer;
-
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(2400 + (indexOffset % 4) * 260, t);
-      bp.Q.setValueAtTime(2.6, t);
-
-      const nGain = this.ctx.createGain();
-      nGain.gain.setValueAtTime(0.024, t);
-      nGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
-
-      noise.connect(bp);
-      bp.connect(nGain);
-      nGain.connect(this.ctx.destination);
-      noise.start(t);
-    }
-
-    const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    const baseFreq = 980 + (indexOffset % 4) * 110;
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(baseFreq, t);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.18, t + 0.026);
+    gain.gain.setValueAtTime(0.42, this.ctx.currentTime);
 
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.02, t + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
-
-    osc.connect(gain);
+    src.connect(gain);
     gain.connect(this.ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.048);
+    src.start(this.ctx.currentTime, 0, Math.min(0.5, this.buffer.duration));
   }
 }
 

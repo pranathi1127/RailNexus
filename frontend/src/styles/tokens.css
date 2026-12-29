@@ -362,9 +362,8 @@
   --ease-emphasized: cubic-bezier(0.2, 0.9, 0.2, 1);
 
   /* Layout */
-  --sidebar-width: 248px;
-  --topbar-height: 60px;
-  --container-max: 1440px;
+  --topbar-height: 62px;
+  --container-max: 1480px;
 
   /* Explicit Light Mode override (via ThemeToggle or Auto in light OS) */
   &:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -420,14 +419,14 @@
     --chart-bar-planned: #282828;           /* solid dark charcoal bars (Image 2!) */
     --chart-bar-actual: #fe704b;            /* single standout signal-orange bar! */
     --chart-bar-predicted: #6c8774;         /* supporting moss-sage bar */
-    --sidebar-bg: #b6ccb8;                  /* cohesive deeper celadon rail matching light canvas */
+    --sidebar-bg: #b6ccb8;
     --sidebar-text: #3a3d3a;
     --sidebar-text-strong: #282828;
     --sidebar-border: #282828;
     --sidebar-hover-bg: rgba(40, 40, 40, 0.09);
     --sidebar-switch-bg: rgba(40, 40, 40, 0.08);
-    --sidebar-active-bg: #fe704b;
-    --sidebar-active-fg: #1e201e;
+    --sidebar-active-bg: #282828;
+    --sidebar-active-fg: #c4d8c6;
     --sidebar-active-border: #282828;
     --topbar-top-rule: #fe704b;             /* top orange razor rule (Image 1!) */
     --color-backdrop: rgba(40, 40, 40, 0.42);
@@ -507,8 +506,8 @@
       --sidebar-border: #282828;
       --sidebar-hover-bg: rgba(40, 40, 40, 0.09);
       --sidebar-switch-bg: rgba(40, 40, 40, 0.08);
-      --sidebar-active-bg: #fe704b;
-      --sidebar-active-fg: #1e201e;
+      --sidebar-active-bg: #282828;
+      --sidebar-active-fg: #c4d8c6;
       --sidebar-active-border: #282828;
       --topbar-top-rule: #fe704b;
       --color-backdrop: rgba(40, 40, 40, 0.42);

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   IconArrowRight,
   IconBolt,
@@ -54,15 +55,319 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
+export const HERO_SCROLL_RANGE = 380;
+const HERO_DEPART_RANGE = 440;
+const HERO_TOTAL_RANGE = HERO_SCROLL_RANGE + HERO_DEPART_RANGE;
+
+// C1-continuous flow curve: zero sluggish launch, brisk mid-glide, and a decisive
+// settle (slope stays >= 0.55 at p=1 so the ending never stalls or creeps).
+const easeFlow = (t) => 0.55 * t + 0.45 * (t * t * (3 - 2 * t));
+const rangeProgress = (val, start, end) =>
+  Math.max(0, Math.min(1, (val - start) / Math.max(0.0001, end - start)));
+const smoothstep = (val, start, end) => {
+  const x = rangeProgress(val, start, end);
+  return x * x * (3 - 2 * x);
+};
+
 export function OverviewPage({
   overview,
   latestRun,
   appReady = false,
+  initialScrollY = 0,
   onRunOptimize,
   optimizing,
   onNavigate,
   onOpenNewRequest,
 }) {
+  const slotRef = useRef(null);
+  const bgStageRef = useRef(null);
+  const bgBoxRef = useRef(null);
+  const bgBorderRef = useRef(null);
+  const slotTrainRef = useRef(null);
+  const captionRef = useRef(null);
+  const consoleBgRef = useRef(null);
+  const heroGridRef = useRef(null);
+  const heroDividerRef = useRef(null);
+  const lowerBodyRef = useRef(null);
+  const morphBgLayerRef = useRef(null);
+  const morphTrainLayerRef = useRef(null);
+  const morphBgRef = useRef(null);
+  const morphTrainRef = useRef(null);
+  const backdropRef = useRef(null);
+  const hudRef = useRef(null);
+  const consoleRef = useRef(null);
+  const metaBarRef = useRef(null);
+
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const useMorphIntro = !reducedMotion;
+  const initialP = Math.max(0, Math.min(1, (initialScrollY || 0) / HERO_SCROLL_RANGE));
+
+  // Stall-free 60/120fps GPU flow morph (useLayoutEffect avoids any 1-frame hero flash
+  // when returning from another tab or refreshing while scrolled into Overview):
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    if (initialScrollY > 0 && typeof window.scrollTo === "function") {
+      window.scrollTo({ top: initialScrollY, behavior: "auto" });
+    }
+
+    if (!useMorphIntro) {
+      const nav = typeof document !== "undefined" ? document.querySelector(".site-navbar") : null;
+      if (nav) {
+        nav.style.opacity = "";
+        nav.style.transform = "";
+        nav.style.pointerEvents = "";
+      }
+      if (consoleRef.current) consoleRef.current.style.opacity = "1";
+      if (slotRef.current) slotRef.current.style.opacity = "1";
+      if (bgBoxRef.current) bgBoxRef.current.style.opacity = "1";
+      if (bgBorderRef.current) bgBorderRef.current.style.opacity = "1";
+      if (captionRef.current) {
+        captionRef.current.style.opacity = "1";
+        captionRef.current.style.transform = "";
+      }
+      return undefined;
+    }
+
+    let rafId = null;
+    const startY = initialScrollY > 0 ? initialScrollY : window.scrollY || 0;
+    let currentY = Math.max(0, Math.min(HERO_TOTAL_RANGE, startY));
+    let targetY = currentY;
+    const navbarEl = document.querySelector(".site-navbar");
+
+    const updateNavbar = () => {
+      if (!navbarEl) return;
+      const heroGridEl = heroGridRef.current;
+      if (!heroGridEl) {
+        navbarEl.style.opacity = "1";
+        navbarEl.style.transform = "translate3d(0, 0, 0)";
+        navbarEl.style.pointerEvents = "auto";
+        return;
+      }
+      // Reveal the navbar smoothly right as RAILNEXUS glides to the top of the viewport
+      const gridTop = heroGridEl.getBoundingClientRect().top;
+      const nOpacity = 1 - smoothstep(gridTop, 84, 260);
+      if (nOpacity >= 0.995) {
+        navbarEl.style.opacity = "1";
+        navbarEl.style.transform = "translate3d(0, 0, 0)";
+        navbarEl.style.pointerEvents = "auto";
+      } else {
+        navbarEl.style.opacity = nOpacity.toFixed(3);
+        navbarEl.style.transform = `translate3d(0, ${((1 - nOpacity) * -14).toFixed(1)}px, 0)`;
+        navbarEl.style.pointerEvents = nOpacity > 0.3 ? "auto" : "none";
+      }
+    };
+
+    const applyFrame = (scrollPos) => {
+      const rawP = rangeProgress(scrollPos, 0, HERO_SCROLL_RANGE);
+      const departP = rangeProgress(scrollPos, HERO_SCROLL_RANGE, HERO_TOTAL_RANGE);
+      const e = easeFlow(rawP);
+      const ed = easeFlow(departP);
+
+      const morphBgLayer = morphBgLayerRef.current;
+      const morphTrainLayer = morphTrainLayerRef.current;
+      const morphBg = morphBgRef.current;
+      const morphTrain = morphTrainRef.current;
+      const slotEl = slotRef.current;
+      const bgStageEl = bgStageRef.current;
+      const bgBoxEl = bgBoxRef.current;
+      const bgBorderEl = bgBorderRef.current;
+      const slotTrainEl = slotTrainRef.current;
+      const captionEl = captionRef.current;
+      const metaBarEl = metaBarRef.current;
+      const consoleBgEl = consoleBgRef.current;
+      const heroGridEl = heroGridRef.current;
+      const heroDividerEl = heroDividerRef.current;
+      const lowerBodyEl = lowerBodyRef.current;
+      const bdEl = backdropRef.current;
+      const hudEl = hudRef.current;
+      const conEl = consoleRef.current;
+      if (!morphBgLayer || !morphTrainLayer || !morphBg || !morphTrain || !slotEl) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const endRect = slotEl.getBoundingClientRect();
+
+      // Phase A: Full-viewport intro morph (0 -> 380px)
+      if (bdEl) {
+        const bdOpacity = 1 - smoothstep(rawP, 0.0, 0.42);
+        bdEl.style.opacity = bdOpacity.toFixed(3);
+        bdEl.style.visibility = bdOpacity <= 0.005 ? "hidden" : "visible";
+      }
+
+      if (hudEl) {
+        const hudFade = 1 - smoothstep(rawP, 0.0, 0.28);
+        hudEl.style.opacity = hudFade.toFixed(3);
+        hudEl.style.transform = `translate3d(0, ${((1 - hudFade) * 16).toFixed(1)}px, 0)`;
+        hudEl.style.visibility = hudFade <= 0.005 ? "hidden" : "visible";
+      }
+
+      if (conEl) {
+        const cOpacity = rawP >= 0.994 ? 1 : smoothstep(rawP, 0.18, 0.68);
+        conEl.style.opacity = cOpacity.toFixed(3);
+      }
+
+      // Phase B: Further scroll (380 -> 820px) while CORRIDOR BLOCK CONTROL stays pinned:
+      // 1) Train drives left inside .hero-console & vanishes smoothly (0.42 -> 0.76)
+      // 2) Orange bay shrinks & vanishes smoothly (0.35 -> 0.90)
+      // 3) CORRIDOR BLOCK CONTROL header & outer backdrop fade cleanly away (0.55 -> 0.96)
+      // 4) RAILNEXUS panel + lower KPIs glide up seamlessly with zero gap
+      const shiftPx = Math.min(260, Math.round(endRect.height * 0.46)) * ed;
+      if (bgStageEl) {
+        if (ed <= 0.001) {
+          bgStageEl.style.transform = "";
+          bgStageEl.style.opacity = "1";
+          bgStageEl.style.visibility = "visible";
+        } else {
+          const bayScale = 1 - ed * 0.36;
+          const bayFade = 1 - smoothstep(departP, 0.35, 0.90);
+          bgStageEl.style.transform = `translate3d(0, ${(-ed * 32).toFixed(1)}px, 0) scale(${bayScale.toFixed(4)})`;
+          bgStageEl.style.opacity = bayFade.toFixed(3);
+          bgStageEl.style.visibility = bayFade <= 0.005 ? "hidden" : "visible";
+        }
+      }
+
+      if (slotTrainEl) {
+        if (ed <= 0.001) {
+          slotTrainEl.style.transform = "";
+          slotTrainEl.style.opacity = "1";
+          slotTrainEl.style.visibility = "visible";
+        } else {
+          // Gradually reduce opacity from the moment the train leaves until it clears the outer container
+          const trainFade = 1 - smoothstep(departP, 0.02, 0.88);
+          slotTrainEl.style.transform = `translate3d(${(-ed * 112).toFixed(2)}%, ${(ed * 8.0).toFixed(2)}%, 0)`;
+          slotTrainEl.style.opacity = trainFade.toFixed(3);
+          slotTrainEl.style.visibility = trainFade <= 0.005 ? "hidden" : "visible";
+        }
+      }
+
+      const chromeFade = 1 - smoothstep(departP, 0.55, 0.95);
+      if (metaBarEl) {
+        metaBarEl.style.opacity = chromeFade.toFixed(3);
+        metaBarEl.style.visibility = chromeFade <= 0.005 ? "hidden" : "visible";
+      }
+
+      if (consoleBgEl) {
+        consoleBgEl.style.clipPath =
+          shiftPx <= 0.5 ? "" : `inset(0 0 ${shiftPx.toFixed(1)}px 0)`;
+        consoleBgEl.style.opacity = chromeFade.toFixed(3);
+        consoleBgEl.style.visibility = chromeFade <= 0.005 ? "hidden" : "visible";
+      }
+
+      if (heroGridEl) {
+        heroGridEl.style.transform =
+          shiftPx <= 0.5 ? "" : `translate3d(0, ${(-shiftPx).toFixed(1)}px, 0)`;
+        const topRad = Math.round(smoothstep(departP, 0.45, 0.90) * 10);
+        heroGridEl.style.borderRadius =
+          topRad > 0 ? `${topRad}px ${topRad}px var(--radius-lg) var(--radius-lg)` : "";
+      }
+
+      if (lowerBodyEl) {
+        lowerBodyEl.style.transform =
+          shiftPx <= 0.5 ? "" : `translate3d(0, ${(-shiftPx).toFixed(1)}px, 0)`;
+      }
+
+      if (heroDividerEl) {
+        heroDividerEl.style.opacity = smoothstep(departP, 0.0, 0.35).toFixed(3);
+      }
+
+      // Single crisp handoff at exact pixel lock (0.994): ZERO semi-transparent double-train ghost!
+      const doneMorph = rawP >= 0.994;
+      const enterCaption = doneMorph ? 1 : 0;
+      const exitCaption = 1 - smoothstep(departP, 0.0, 0.25);
+      const captionFade = enterCaption * exitCaption;
+
+      slotEl.style.opacity = doneMorph ? "1" : "0";
+      if (bgBoxEl) bgBoxEl.style.opacity = "1";
+      if (bgBorderEl) bgBorderEl.style.opacity = "1";
+      if (captionEl) {
+        captionEl.style.opacity = captionFade.toFixed(3);
+        captionEl.style.transform = `translate3d(0, ${(-(1 - exitCaption) * 6).toFixed(1)}px, 0)`;
+      }
+
+      if (doneMorph) {
+        morphBgLayer.style.visibility = "hidden";
+        morphBgLayer.style.opacity = "0";
+        morphTrainLayer.style.visibility = "hidden";
+        morphTrainLayer.style.opacity = "0";
+      } else {
+        const bgRect = bgBoxEl ? bgBoxEl.getBoundingClientRect() : endRect;
+        const clipTop = Math.max(0, bgRect.top * e);
+        const clipRight = Math.max(0, (vw - bgRect.right) * e);
+        const clipBottom = Math.max(0, (vh - bgRect.bottom) * e);
+        const clipLeft = Math.max(0, bgRect.left * e);
+        const radius = 6 * e;
+
+        const natAspect = 16 / 9;
+        const vpRenderW = Math.max(vw, vh * natAspect);
+        const slotRenderW = Math.max(endRect.width, endRect.height * natAspect);
+        const slotRenderH = slotRenderW / natAspect;
+        const endOverflowY = Math.max(0, slotRenderH - endRect.height);
+        const endObjShiftY = -(0.90 - 0.50) * endOverflowY;
+        const endScale = slotRenderW / Math.max(1, vpRenderW);
+        const scale = 1.0 + (endScale - 1.0) * e;
+
+        const tx = (endRect.left + endRect.width / 2 - vw / 2) * e;
+        const ty = (endRect.top + endRect.height / 2 + endObjShiftY - vh / 2) * e;
+        const tf = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+
+        morphBgLayer.style.visibility = "visible";
+        morphBgLayer.style.opacity = "1";
+        morphBgLayer.style.clipPath = `inset(${clipTop.toFixed(1)}px ${clipRight.toFixed(1)}px ${clipBottom.toFixed(1)}px ${clipLeft.toFixed(1)}px round ${radius.toFixed(1)}px)`;
+        morphTrainLayer.style.visibility = "visible";
+        morphTrainLayer.style.opacity = "1";
+        morphBg.style.transform = tf;
+        morphTrain.style.transform = tf;
+      }
+
+      // Always keep navbar synced to RAILNEXUS position (even past HERO_TOTAL_RANGE)
+      updateNavbar();
+    };
+
+    const tick = () => {
+      const diff = targetY - currentY;
+      if (Math.abs(diff) > 0.75) {
+        currentY += diff * 0.28;
+        applyFrame(currentY);
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        currentY = targetY;
+        applyFrame(currentY);
+        rafId = null;
+      }
+    };
+
+    const onScroll = () => {
+      const sy = window.scrollY || window.pageYOffset || 0;
+      targetY = Math.max(0, Math.min(HERO_TOTAL_RANGE, sy));
+      updateNavbar();
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onResize = () => {
+      applyFrame(currentY);
+    };
+
+    applyFrame(currentY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (navbarEl) {
+        navbarEl.style.opacity = "";
+        navbarEl.style.transform = "";
+        navbarEl.style.pointerEvents = "";
+      }
+    };
+  }, [useMorphIntro, initialScrollY]);
+
   // Play micro-flash ticks in exact sync with every Hero section line reveal
   useEffect(() => {
     if (!appReady) return undefined;
@@ -124,46 +429,114 @@ export function OverviewPage({
     ? `${run.validation_summary.passed_checks}/${run.validation_summary.total_checks}`
     : "--";
 
+  const portalNodes =
+    useMorphIntro && typeof document !== "undefined"
+      ? createPortal(
+          <>
+            <div ref={backdropRef} className="hero-morph-backdrop" aria-hidden="true" />
+            <div ref={morphBgLayerRef} className="hero-morph-layer hero-morph-bg-layer" aria-hidden="true">
+              <img
+                ref={morphBgRef}
+                src="/hero-bg-wall.jpg"
+                alt=""
+                className="hero-morph-img"
+              />
+              <div className="hero-morph-vignette" />
+            </div>
+            <div ref={morphTrainLayerRef} className="hero-morph-layer hero-morph-train-layer" aria-hidden="true">
+              <img
+                ref={morphTrainRef}
+                src="/hero-train-cutout.png"
+                alt=""
+                className="hero-morph-img"
+              />
+            </div>
+            <div ref={hudRef} className="hero-morph-hud">
+              <span className="hero-train-badge">
+                <FlashText text="RN-05 Maintenance Consist" baseDelayMs={160} stepMs={85} />
+              </span>
+              <button
+                type="button"
+                className="hero-scroll-cue"
+                onClick={() =>
+                  window.scrollTo({ top: HERO_SCROLL_RANGE, behavior: "smooth" })
+                }
+              >
+                Scroll to Control Desk ↓
+              </button>
+              <span className="hero-train-spec">
+                <FlashText
+                  text="BZA to VSKP · 20 Sections · 25 kV OHE Corridor"
+                  baseDelayMs={500}
+                  stepMs={60}
+                />
+              </span>
+            </div>
+          </>,
+          document.body
+        )
+      : null;
+
   return (
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-      {/* =================================================================
-          Golden-Ratio Mission-Control Hero Section (1.618fr : 1fr)
-          With Bespoke Railway Locomotive Visual & Diagonal Sunbeam Shadows
-          ================================================================= */}
-      <RevealSection as="section" className="hero-console" aria-labelledby="hero-title">
-        <div className="hero-meta-bar">
-          <FlashText text="Corridor Block Control · SIH26027" baseDelayMs={0} stepMs={85} />
-          <FlashText
-            text={
-              run
-                ? `RUN ${run.id} · ${formatWindow(run.horizon_start_min, run.horizon_end_min)}`
-                : "No Active Plan"
-            }
-            baseDelayMs={220}
-            stepMs={85}
-          />
-        </div>
+      {/* Portaled directly to body so no ancestor transform crops position: fixed */}
+      {portalNodes}
 
-        {/* Full-Width Framed Locomotive Hero Banner */}
-        <figure className="hero-train-frame" style={{ margin: 0 }}>
-          <img
-            src="/hero-railnexus-train.jpg"
-            alt="RAILNEXUS RN-05 electric railway maintenance locomotive and inspection coach on steel tracks under angled directional sunlight"
-            className="hero-train-img"
-            loading="eager"
-          />
-          <div className="hero-train-shadow-overlay" aria-hidden="true" />
-          <figcaption className="hero-train-caption">
-            <span className="hero-train-badge">
-              <FlashText text="RN-05 Maintenance Consist" baseDelayMs={380} stepMs={85} />
-            </span>
-            <span className="hero-train-spec">
-              <FlashText text="BZA to VSKP · 20 Sections · 25 kV OHE Corridor" baseDelayMs={600} stepMs={65} />
-            </span>
-          </figcaption>
-        </figure>
+      {/* Scroll runway placing the exact framed console beneath navbar at scrollY = 380px */}
+      {useMorphIntro && <div className="hero-morph-spacer" aria-hidden="true" />}
 
-        <div className="hero-grid">
+      {/* Sticky pin keeps CORRIDOR BLOCK CONTROL visible while train departs inside
+          the container, bay shrinks, and RAILNEXUS rises into position. */}
+      <div ref={consoleRef} className="hero-pin-runway">
+        <RevealSection as="section" className="hero-console" aria-labelledby="hero-title">
+          <div ref={consoleBgRef} className="hero-console-bg" aria-hidden="true" />
+          <div ref={metaBarRef} className="hero-meta-bar">
+            <FlashText text="Corridor Block Control · SIH26027" baseDelayMs={0} stepMs={85} />
+            <FlashText
+              text={
+                run
+                  ? `RUN ${run.id} · ${formatWindow(run.horizon_start_min, run.horizon_end_min)}`
+                  : "No Active Plan"
+              }
+              baseDelayMs={220}
+              stepMs={85}
+            />
+          </div>
+
+          {/* Exact Target Slot: inset orange wall + unclipped pop-out transparent train PNG */}
+          <figure
+            ref={slotRef}
+            className="hero-train-frame"
+            style={{ opacity: !useMorphIntro || initialP >= 0.94 ? 1 : 0 }}
+          >
+            <div ref={bgStageRef} className="hero-bg-stage" aria-hidden="true">
+              <div ref={bgBoxRef} className="hero-bg-shadow-box" />
+              <div className="hero-bg-clip">
+                <img
+                  src="/hero-bg-wall.jpg"
+                  alt=""
+                  className="hero-train-img hero-layer-bg"
+                  loading="eager"
+                />
+                <div className="hero-train-shadow-overlay" />
+              </div>
+              <div ref={bgBorderRef} className="hero-bg-border-ring" />
+            </div>
+            <img
+              ref={slotTrainRef}
+              src="/hero-train-cutout.png"
+              alt="RAILNEXUS RN-05 electric railway maintenance locomotive and inspection coach breaking out over a framed matte signal-orange maintenance corridor"
+              className="hero-train-img hero-layer-train"
+              loading="eager"
+            />
+            <figcaption ref={captionRef} className="hero-train-caption">
+              <span className="hero-train-badge">RN-05 Maintenance Consist</span>
+              <span className="hero-train-spec">BZA to VSKP · 20 Sections · 25 kV OHE Corridor</span>
+            </figcaption>
+          </figure>
+
+          <div ref={heroGridRef} className="hero-grid">
+            <div ref={heroDividerRef} className="hero-grid-divider" aria-hidden="true" />
           {/* Golden Major Segment (61.8%) */}
           <div className="hero-left">
             <div className="hero-headline-block">
@@ -317,7 +690,11 @@ export function OverviewPage({
           </div>
         </div>
       </RevealSection>
+      {useMorphIntro && <div className="hero-sticky-tail" aria-hidden="true" />}
+      </div>
 
+      {/* Lower dashboard sections glide up in lockstep with .hero-grid during Phase B */}
+      <div ref={lowerBodyRef} className="overview-lower-sections">
       {/* Secondary Supporting KPI Row */}
       <RevealSection as="section" aria-label="Supporting corridor metrics" className="kpi-grid">
         <article className="kpi-card">
@@ -581,6 +958,7 @@ export function OverviewPage({
           </span>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

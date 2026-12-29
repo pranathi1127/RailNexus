@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell, NAV_ITEMS } from "./components/layout/AppShell";
 import { useThemeScheme } from "./components/ui/ThemeToggle";
 import { ErrorBanner, LoadingState, ToastRegion } from "./components/ui/StateViews";
 import { NewRequestDialog } from "./components/sections/NewRequestDialog";
-import { OverviewPage } from "./pages/OverviewPage";
+import { OverviewPage, HERO_SCROLL_RANGE } from "./pages/OverviewPage";
 import { NetworkMapPage } from "./pages/NetworkMapPage";
 import { BlockPlanningPage } from "./pages/BlockPlanningPage";
 import { SimulationPage } from "./pages/SimulationPage";
@@ -11,9 +11,48 @@ import { ValidationPage } from "./pages/ValidationPage";
 import { api } from "./lib/api";
 import { revealSound } from "./lib/revealSound";
 
+const VALID_VIEWS = new Set(NAV_ITEMS.map((item) => item.id));
+const VIEW_STORAGE_KEY = "rx_active_view";
+const scrollStorageKey = (view) => `rx_scroll_${view}`;
+
+function readInitialView() {
+  if (typeof window === "undefined") return "overview";
+  const hashView = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+  if (VALID_VIEWS.has(hashView)) return hashView;
+  try {
+    const saved = window.sessionStorage.getItem(VIEW_STORAGE_KEY);
+    if (saved && VALID_VIEWS.has(saved)) return saved;
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+  return "overview";
+}
+
+function readSavedScroll(view) {
+  if (typeof window === "undefined") return 0;
+  try {
+    const raw = window.sessionStorage.getItem(scrollStorageKey(view));
+    const parsed = raw !== null ? parseInt(raw, 10) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeSavedScroll(view, y) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(scrollStorageKey(view), String(Math.max(0, Math.round(y))));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export default function App() {
   const { scheme, setScheme, resolvedDark } = useThemeScheme();
-  const [activeView, setActiveView] = useState("overview");
+  const [activeView, setActiveView] = useState(readInitialView);
+  const overviewStartScrollRef = useRef(readSavedScroll("overview"));
+  const pendingScrollRestoreRef = useRef(true);
 
   const [loading, setLoading] = useState(true);
   const [pageLoaded, setPageLoaded] = useState(
@@ -49,11 +88,65 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Update document title dynamically per SPA view (accessibility best practice)
+  // Persist active section in URL hash + sessionStorage and support Back/Forward
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const nav = NAV_ITEMS.find((i) => i.id === activeView);
     document.title = `${nav ? nav.label : "Dashboard"} | RAILNEXUS`;
+    const targetHash = `#${activeView}`;
+    if (window.location.hash !== targetHash && window.history?.replaceState) {
+      window.history.replaceState(null, "", targetHash);
+    }
+    try {
+      window.sessionStorage.setItem(VIEW_STORAGE_KEY, activeView);
+    } catch {
+      // Ignore storage access errors
+    }
   }, [activeView]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onHashChange = () => {
+      const hashView = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+      if (VALID_VIEWS.has(hashView)) {
+        if (hashView === "overview") {
+          overviewStartScrollRef.current = HERO_SCROLL_RANGE;
+        }
+        setActiveView(hashView);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  // Track per-section scroll position so refreshes stay right where you left off
+  useEffect(() => {
+    if (loading || error || typeof window === "undefined") return undefined;
+    const onScroll = () => {
+      writeSavedScroll(activeView, window.scrollY || window.pageYOffset || 0);
+    };
+    const onBeforeUnload = () => {
+      writeSavedScroll(activeView, window.scrollY || window.pageYOffset || 0);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [activeView, loading, error]);
+
+  // Restore saved scroll on non-overview tabs after initial data load finishes
+  useEffect(() => {
+    if (loading || error || !pendingScrollRestoreRef.current) return;
+    pendingScrollRestoreRef.current = false;
+    if (activeView !== "overview") {
+      const savedY = readSavedScroll(activeView);
+      if (savedY > 0 && typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        window.scrollTo({ top: savedY, behavior: "auto" });
+      }
+    }
+  }, [loading, error, activeView]);
 
   // Wait for window load + web fonts before arming flashy text reveals
   useEffect(() => {
@@ -109,7 +202,7 @@ export default function App() {
     if (!appReady) return undefined;
     const targets = Array.from(
       document.querySelectorAll(
-        "main .hero-console, main .page-header, main .card, main .kpi-card, .app-footer"
+        "main .page-header, main .card, main .kpi-card, .app-footer"
       )
     );
     if (!targets.length) return undefined;
@@ -260,10 +353,30 @@ export default function App() {
     }
   };
 
+  const handleNavigate = useCallback(
+    (nextView) => {
+      if (typeof window !== "undefined") {
+        writeSavedScroll(activeView, window.scrollY || window.pageYOffset || 0);
+      }
+      if (nextView === "overview") {
+        // Land right on the framed pop-out console when returning from another tab;
+        // scrolling upward reveals the full-viewport hero anytime, scrolling downward
+        // continues smoothly through the Overview console and dashboard.
+        overviewStartScrollRef.current = HERO_SCROLL_RANGE;
+        writeSavedScroll("overview", HERO_SCROLL_RANGE);
+      } else if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        writeSavedScroll(nextView, 0);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+      setActiveView(nextView);
+    },
+    [activeView]
+  );
+
   return (
     <AppShell
       activeView={activeView}
-      onNavigate={setActiveView}
+      onNavigate={handleNavigate}
       corridorName={overview?.corridor_name}
       latestRun={latestRun}
       themeScheme={scheme}
@@ -282,16 +395,17 @@ export default function App() {
           overview={overview}
           latestRun={latestRun}
           appReady={appReady}
+          initialScrollY={overviewStartScrollRef.current}
           onRunOptimize={() => handleOptimize(null)}
           optimizing={optimizing}
-          onNavigate={setActiveView}
+          onNavigate={handleNavigate}
           onOpenNewRequest={() => setNewReqOpen(true)}
         />
       ) : activeView === "map" ? (
         <NetworkMapPage
           sections={sections}
           resolvedDark={resolvedDark}
-          onNavigate={setActiveView}
+          onNavigate={handleNavigate}
         />
       ) : activeView === "planning" ? (
         <BlockPlanningPage
