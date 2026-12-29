@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { FlashText, RevealSection } from "../components/ui/ScrollFlash";
 import { IconAlert, IconLayers, IconPin, IconRail } from "../components/ui/Icons";
 import { formatWindow } from "../lib/format";
 
 function getSectionStatus(sec) {
-  if (sec.has_delayed_train) return { key: "delayed", label: "Delayed Train", color: "#b85418" };
-  if (sec.has_shared_block) return { key: "shared", label: "Shared Block", color: "#0f5c5c" };
-  if (sec.scheduled_block_count > 0) return { key: "scheduled", label: "Block Scheduled", color: "#21557a" };
-  return { key: "normal", label: "Active Traffic", color: "#6d7673" };
+  if (sec.has_delayed_train) return { key: "delayed", label: "Delayed Train", color: "#fe704b" };
+  if (sec.has_shared_block) return { key: "shared", label: "Shared Block", color: "#c4d8c6" };
+  if (sec.scheduled_block_count > 0) return { key: "scheduled", label: "Block Scheduled", color: "#6c8774" };
+  return { key: "normal", label: "Active Traffic", color: "#5b5d5a" };
 }
 
 function LeafletCorridorMap({ sections, selectedId, onSelect, resolvedDark }) {
@@ -237,11 +238,14 @@ export function NetworkMapPage({ sections, resolvedDark, onNavigate }) {
 
   return (
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-      <div className="page-header">
+      <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
-          <h1>Railway Network Map</h1>
+          <h1><FlashText text="Railway Network Map" /></h1>
           <p>
-            Spatial corridor view of Vijayawada–Visakhapatnam sections, scheduled maintenance possessions, shared blocks, and delayed train movements.
+            <FlashText
+              text="Spatial corridor view of Vijayawada-Visakhapatnam sections, scheduled maintenance possessions, shared blocks, and delayed train movements."
+              stepMs={16}
+            />
           </p>
         </div>
         <div className="page-actions">
@@ -264,9 +268,7 @@ export function NetworkMapPage({ sections, resolvedDark, onNavigate }) {
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Filter Pills */}
+      </RevealSection>
       <div className="card">
         <div className="toolbar">
           <div className="toolbar-group" role="group" aria-label="Filter sections">
@@ -298,15 +300,15 @@ export function NetworkMapPage({ sections, resolvedDark, onNavigate }) {
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)", fontSize: "var(--font-size-xs)", color: "var(--color-text-secondary)" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 14, height: 4, background: "#0f5c5c", display: "inline-block" }} />
+              <span style={{ width: 14, height: 4, background: "#c4d8c6", border: "1px solid #5b5d5a", display: "inline-block" }} />
               Shared Block
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 14, height: 4, background: "#21557a", display: "inline-block" }} />
+              <span style={{ width: 14, height: 4, background: "#6c8774", display: "inline-block" }} />
               Scheduled
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <span style={{ width: 14, height: 4, borderTop: "3px dashed #b85418", display: "inline-block" }} />
+              <span style={{ width: 14, height: 4, borderTop: "3px dashed #fe704b", display: "inline-block" }} />
               Delayed Train
             </span>
           </div>

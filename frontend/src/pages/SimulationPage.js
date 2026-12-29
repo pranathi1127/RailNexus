@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { FlashText, RevealSection } from "../components/ui/ScrollFlash";
 import {
   IconAlert,
   IconArrowRight,
@@ -130,17 +131,20 @@ export function SimulationPage({
 
   return (
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-      <div className="page-header">
+      <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
-          <h1>Disruption Simulation Studio</h1>
+          <h1><FlashText text="Disruption Simulation Studio" /></h1>
           <p>
-            Inject train delays, maintenance overruns, or crew/equipment faults and let SimPy + OR-Tools CP-SAT compute a minimal-churn revised schedule.
+            <FlashText
+              text="Inject train delays, maintenance overruns, or crew and equipment faults and let SimPy + OR-Tools CP-SAT compute a minimal-churn revised schedule."
+              stepMs={16}
+            />
           </p>
         </div>
         {latestRun ? (
           <span className="badge badge-neutral mono">Base Plan: {latestRun.id}</span>
         ) : null}
-      </div>
+      </RevealSection>
 
       {/* Quick Scenarios */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "center" }}>

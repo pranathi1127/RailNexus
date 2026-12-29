@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { FlashText, RevealSection } from "../components/ui/ScrollFlash";
 import {
   IconFail,
   IconFlask,
@@ -123,11 +124,14 @@ export function ValidationPage({
 
   return (
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-      <div className="page-header">
+      <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
-          <h1>Validation, Benchmarks &amp; Approval</h1>
+          <h1><FlashText text="Validation, Benchmarks & Approval" /></h1>
           <p>
-            Independent hard-constraint safety verification, authorized human-in-the-loop approval, reproducible solver comparisons, and ML diagnostics.
+            <FlashText
+              text="Independent hard-constraint safety verification, authorized human-in-the-loop approval, reproducible solver comparisons, and ML diagnostics."
+              stepMs={16}
+            />
           </p>
         </div>
         {latestRun ? (
@@ -143,7 +147,7 @@ export function ValidationPage({
             {latestRun.approval_status}
           </span>
         ) : null}
-      </div>
+      </RevealSection>
 
       {/* Validation Checklist + Approval Desk */}
       <div className="grid-asymmetric">

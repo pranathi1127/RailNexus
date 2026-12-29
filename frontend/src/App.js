@@ -9,12 +9,17 @@ import { BlockPlanningPage } from "./pages/BlockPlanningPage";
 import { SimulationPage } from "./pages/SimulationPage";
 import { ValidationPage } from "./pages/ValidationPage";
 import { api } from "./lib/api";
+import { revealSound } from "./lib/revealSound";
 
 export default function App() {
   const { scheme, setScheme, resolvedDark } = useThemeScheme();
   const [activeView, setActiveView] = useState("overview");
 
   const [loading, setLoading] = useState(true);
+  const [pageLoaded, setPageLoaded] = useState(
+    () => typeof document !== "undefined" && document.readyState === "complete"
+  );
+  const [appReady, setAppReady] = useState(false);
   const [error, setError] = useState("");
   const [optimizing, setOptimizing] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -49,6 +54,127 @@ export default function App() {
     const nav = NAV_ITEMS.find((i) => i.id === activeView);
     document.title = `${nav ? nav.label : "Dashboard"} | RAILNEXUS`;
   }, [activeView]);
+
+  // Wait for window load + web fonts before arming flashy text reveals
+  useEffect(() => {
+    let cancelled = false;
+    const markLoaded = () => {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!cancelled) setPageLoaded(true);
+        });
+      } else if (!cancelled) {
+        setPageLoaded(true);
+      }
+    };
+    if (document.readyState === "complete") {
+      markLoaded();
+    } else {
+      window.addEventListener("load", markLoaded, { once: true });
+    }
+    // Safety fallback so animations never stall in restricted environments
+    const fallbackTimer = setTimeout(() => {
+      if (!cancelled) setPageLoaded(true);
+    }, 1800);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", markLoaded);
+      clearTimeout(fallbackTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pageLoaded || loading || error) {
+      setAppReady(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setAppReady(true), 120);
+    return () => clearTimeout(timer);
+  }, [pageLoaded, loading, error]);
+
+  // Unlock Web Audio cleanly on first user gesture (browser autoplay compliance)
+  useEffect(() => {
+    const unlock = () => revealSound.unlock();
+    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  // Global scroll-arrival observer: reveals sections & lines ONE AFTER ANOTHER
+  // with slow contrasting flash sweeps and subtle Web Audio micro-flash ticks.
+  useEffect(() => {
+    if (!appReady) return undefined;
+    const targets = Array.from(
+      document.querySelectorAll(
+        "main .hero-console, main .page-header, main .card, main .kpi-card, .app-footer"
+      )
+    );
+    if (!targets.length) return undefined;
+
+    const scheduledTimers = [];
+    const stampLines = (container, baseDelayMs) => {
+      const lines = Array.from(
+        container.querySelectorAll(
+          ".card-header h2, .card-header h3, .card-subtitle, .kpi-label, .kpi-value, .kpi-foot, .page-header p, tbody tr, .trace-item, .field, .toolbar"
+        )
+      ).filter((el) => !el.querySelector(".flash-phrase") && !el.closest(".flash-phrase"));
+
+      lines.slice(0, 14).forEach((line, idx) => {
+        const delay = baseDelayMs + idx * 140;
+        line.classList.add("rx-line");
+        line.style.setProperty("--line-delay", `${delay}ms`);
+        if (idx < 4) {
+          const timer = setTimeout(() => revealSound.playLineTick(idx), delay);
+          scheduledTimers.push(timer);
+        }
+      });
+
+      if (!lines.length && !container.classList.contains("hero-console")) {
+        const timer = setTimeout(() => revealSound.playLineTick(0), baseDelayMs);
+        scheduledTimers.push(timer);
+      }
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => {
+        el.classList.add("rx-observe", "is-inview");
+      });
+      return undefined;
+    }
+
+    targets.forEach((el) => {
+      el.classList.add("rx-observe");
+      el.classList.remove("is-inview");
+      el.style.removeProperty("--section-delay");
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let batchIdx = 0;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            const secDelay = batchIdx * 220;
+            batchIdx += 1;
+            el.style.setProperty("--section-delay", `${secDelay}ms`);
+            el.classList.add("is-inview");
+            stampLines(el, secDelay + 120);
+            observer.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -16px 0px" }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      scheduledTimers.forEach((t) => clearTimeout(t));
+    };
+  }, [activeView, appReady]);
 
   const loadAll = useCallback(async (showSpinner = false) => {
     if (showSpinner) setLoading(true);
@@ -145,6 +271,7 @@ export default function App() {
       onOpenNewRequest={() => setNewReqOpen(true)}
       onResetDataset={handleResetDataset}
       resetting={resetting}
+      appReady={appReady}
     >
       {loading ? (
         <LoadingState />
@@ -153,6 +280,8 @@ export default function App() {
       ) : activeView === "overview" ? (
         <OverviewPage
           overview={overview}
+          latestRun={latestRun}
+          appReady={appReady}
           onRunOptimize={() => handleOptimize(null)}
           optimizing={optimizing}
           onNavigate={setActiveView}

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { FlashText, RevealSection } from "../components/ui/ScrollFlash";
 import {
   IconBranch,
   IconFail,
@@ -138,11 +139,14 @@ export function BlockPlanningPage({
 
   return (
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-      <div className="page-header">
+      <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
-          <h1>Block Planning Workspace</h1>
+          <h1><FlashText text="Block Planning Workspace" /></h1>
           <p>
-            Configure OR-Tools CP-SAT weights and compatibility rules, inspect the section possession Gantt chart, and manage resource allocations.
+            <FlashText
+              text="Configure OR-Tools CP-SAT weights and compatibility rules, inspect the section possession Gantt chart, and manage resource allocations."
+              stepMs={16}
+            />
           </p>
         </div>
         <div className="page-actions">
@@ -160,7 +164,7 @@ export function BlockPlanningPage({
             <span>{optimizing ? "Optimizing..." : "Optimize Schedule"}</span>
           </button>
         </div>
-      </div>
+      </RevealSection>
 
       {/* Solver Parameters Panel */}
       {showControls ? (

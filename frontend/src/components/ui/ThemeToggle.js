@@ -6,9 +6,9 @@ const STORAGE_KEY = "color-scheme";
 function getStoredScheme() {
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    return val === "light" || val === "dark" ? val : "system";
+    return val === "light" || val === "dark" || val === "system" ? val : "dark";
   } catch (_) {
-    return "system";
+    return "dark";
   }
 }
 
@@ -18,7 +18,7 @@ function applyScheme(mode) {
     meta.content = mode === "system" ? "light dark" : mode;
   }
   try {
-    if (mode === "system") {
+    if (mode === "dark") {
       localStorage.removeItem(STORAGE_KEY);
     } else {
       localStorage.setItem(STORAGE_KEY, mode);
@@ -30,11 +30,14 @@ function applyScheme(mode) {
 
 export function useThemeScheme() {
   const [scheme, setScheme] = useState(getStoredScheme);
-  const [resolvedDark, setResolvedDark] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia
+  const [resolvedDark, setResolvedDark] = useState(() => {
+    const stored = getStoredScheme();
+    if (stored === "light") return false;
+    if (stored === "dark") return true;
+    return typeof window !== "undefined" && window.matchMedia
       ? window.matchMedia("(prefers-color-scheme: dark)").matches
-      : false
-  );
+      : true;
+  });
 
   useEffect(() => {
     applyScheme(scheme);

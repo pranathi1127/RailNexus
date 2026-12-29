@@ -112,6 +112,7 @@ a:hover {
   border-radius: var(--radius-md);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
+  box-shadow: var(--shadow-md);
 }
 
 /* Native Modal Dialog rules (Modern Web Guidance) */
@@ -122,6 +123,7 @@ dialog:modal {
   padding: 0;
   background: var(--color-surface-elevated);
   color: var(--color-text-primary);
+  box-shadow: var(--shadow-lg);
   max-inline-size: min(640px, calc(100dvw - 2rem));
   inline-size: 100%;
   max-block-size: calc(100dvh - 2.5rem);
@@ -143,6 +145,39 @@ dialog[open] {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-block-size: 100dvh;
+  position: relative;
+}
+
+/* Constant Viewport-Fixed Architectural Lighting Rig:
+   Backdrop beam washes the #282828 ground; gentle glaze sits over scrolled cards
+   so light direction stays rock-steady while scrolling across the entire 16-inch screen. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--global-backdrop-light);
+}
+
+.app-shell {
+  z-index: 1;
+}
+
+.global-lighting-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background-image: var(--global-lighting), var(--global-vignette);
+  background-attachment: fixed;
+}
+
+@media (forced-colors: active) {
+  body::before,
+  .global-lighting-layer {
+    display: none;
+  }
 }
 
 .sidebar {
@@ -151,11 +186,12 @@ dialog[open] {
   block-size: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border-inline-end: 1px solid var(--color-border-subtle);
+  background: var(--sidebar-bg);
+  border-inline-end: 1.5px solid var(--sidebar-border);
   padding: var(--space-5) var(--space-3);
   gap: var(--space-5);
   z-index: 30;
+  box-shadow: var(--shadow-sm);
 }
 
 .sidebar-brand {
@@ -181,12 +217,12 @@ dialog[open] {
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.04em;
   line-height: 1.1;
-  color: var(--color-text-primary);
+  color: var(--sidebar-text-strong);
 }
 
 .brand-subtitle {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: var(--sidebar-text);
   font-family: var(--font-family-mono);
   margin-block-start: 2px;
 }
@@ -203,7 +239,7 @@ dialog[open] {
   font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-caps);
-  color: var(--color-text-muted);
+  color: var(--sidebar-text);
   padding: var(--space-2) var(--space-3) var(--space-1);
 }
 
@@ -226,7 +262,7 @@ dialog[open] {
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--sidebar-text);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -235,14 +271,14 @@ dialog[open] {
 }
 
 .nav-item-btn:hover {
-  background: var(--color-surface-interactive);
-  color: var(--color-text-primary);
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text-strong);
 }
 
 .nav-item-btn[aria-current="page"] {
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: var(--sidebar-active-bg);
+  border-color: var(--sidebar-active-border);
+  color: var(--sidebar-active-fg);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -251,16 +287,26 @@ dialog[open] {
   inline-size: 6px;
   block-size: 6px;
   margin-inline-start: auto;
-  background: var(--color-primary);
+  background: var(--sidebar-active-fg);
   flex-shrink: 0;
 }
 
 .sidebar-footer {
-  border-block-start: 1px solid var(--color-border-subtle);
+  border-block-start: 1px solid var(--sidebar-border);
   padding-block-start: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  color: var(--sidebar-text);
+}
+
+.sidebar-footer .btn-ghost {
+  color: var(--sidebar-text);
+}
+
+.sidebar-footer .btn-ghost:hover:not(:disabled) {
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text-strong);
 }
 
 .main-column {
@@ -280,7 +326,9 @@ dialog[open] {
   gap: var(--space-4);
   padding: var(--space-2) var(--space-6);
   background: var(--color-surface);
-  border-block-end: 1px solid var(--color-border-subtle);
+  border-block-start: 3px solid var(--topbar-top-rule);
+  border-block-end: 1.5px solid var(--color-border-strong);
+  box-shadow: var(--shadow-xs);
 }
 
 .topbar-left {
@@ -378,8 +426,8 @@ dialog[open] {
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 2px;
-  background: var(--color-bg-subtle);
-  border: 1px solid var(--color-border-subtle);
+  background: var(--sidebar-switch-bg);
+  border: 1px solid var(--sidebar-border);
   border-radius: var(--radius-md);
 }
 
@@ -393,7 +441,7 @@ dialog[open] {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--sidebar-text);
   font-family: inherit;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
@@ -401,13 +449,13 @@ dialog[open] {
 }
 
 .theme-switch button:hover {
-  color: var(--color-text-primary);
+  color: var(--sidebar-text-strong);
 }
 
 .theme-switch button[aria-pressed="true"] {
-  background: var(--color-surface-elevated);
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
+  background: var(--sidebar-text-strong);
+  border-color: var(--sidebar-text-strong);
+  color: var(--sidebar-bg);
 }
 
 /* Site Legal Footer */
@@ -463,6 +511,7 @@ dialog[open] {
     z-index: 50;
     transform: translateX(-105%);
     border-inline-end: 1px solid var(--color-border-strong);
+    box-shadow: var(--shadow-lg);
     transition: transform var(--duration-normal) var(--ease-emphasized);
   }
 
@@ -541,5 +590,202 @@ dialog[open] {
   border-radius: var(--radius-sm);
   @media (prefers-reduced-motion: no-preference) {
     animation: rx-pulse 1.5s ease-in-out infinite;
+  }
+}
+
+/* ==========================================================================
+   Scroll-Triggered Background-Contrast Flash Text Reveal System
+   Starts ONLY after window load + fonts ready + initial API data (data-app-ready="true").
+   Each container re-binds --flash-burst-color / --flash-peak-color to contrast its own background!
+   Strictly gated under prefers-reduced-motion: no-preference.
+   ========================================================================== */
+
+/* Headings ONLY: crisp contrasting flash + tight optical gleam/shine */
+@keyframes rx-heading-word-flash {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+    color: var(--flash-burst-color);
+    text-shadow: none;
+  }
+  20% {
+    opacity: 1;
+    translate: 0 0;
+    color: var(--flash-peak-color);
+    text-shadow: var(--flash-glow);
+  }
+  44% {
+    color: var(--flash-burst-color);
+    text-shadow: 0 0 3px rgba(254, 112, 75, 0.25);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    text-shadow: none;
+  }
+}
+
+@keyframes rx-heading-line-flash {
+  0% {
+    opacity: 0;
+    translate: 0 5px;
+    color: var(--flash-burst-color);
+    text-shadow: none;
+  }
+  22% {
+    opacity: 1;
+    translate: 0 0;
+    color: var(--flash-peak-color);
+    text-shadow: var(--flash-glow);
+  }
+  48% {
+    color: var(--flash-burst-color);
+    text-shadow: none;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    text-shadow: none;
+  }
+}
+
+/* Normal Body Text: accurate sequential flash reveal with ZERO glow or shine */
+@keyframes rx-body-word-flash {
+  0% {
+    opacity: 0;
+    translate: 0 5px;
+    color: var(--flash-burst-color);
+  }
+  22% {
+    opacity: 1;
+    translate: 0 0;
+    color: var(--flash-peak-color);
+  }
+  48% {
+    color: var(--flash-burst-color);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes rx-body-line-flash {
+  0% {
+    opacity: 0;
+    translate: 0 4px;
+    color: var(--flash-burst-color);
+  }
+  24% {
+    opacity: 1;
+    translate: 0 0;
+    color: var(--flash-peak-color);
+  }
+  52% {
+    color: var(--flash-burst-color);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes rx-block-flash-sweep {
+  0% {
+    opacity: 0.28;
+    translate: 0 10px;
+  }
+  36% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Override flash contrast tokens automatically inside bright solid plates & badges */
+.telemetry-plate.is-celadon,
+.hero-train-badge,
+.hero-phase-block.is-celadon {
+  --flash-burst-color: #b83d1d;
+  --flash-peak-color: #141714;
+  --flash-glow: 0 0 8px rgba(184, 61, 29, 0.42);
+}
+
+.telemetry-plate.is-orange,
+.btn-primary,
+.hero-phase-block.is-orange {
+  --flash-burst-color: #f4f7f4;
+  --flash-peak-color: #141714;
+  --flash-glow: 0 0 9px rgba(244, 247, 244, 0.65);
+}
+
+.flash-phrase {
+  display: inline;
+}
+
+.flash-word {
+  display: inline-block;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flash-phrase:not(.is-active) .flash-word {
+    opacity: 0;
+    translate: 0 5px;
+  }
+
+  /* Default: normal text gets crisp contrast flash with NO glow/shine */
+  .app-shell[data-app-ready="true"] .flash-phrase.is-active .flash-word {
+    animation: rx-body-word-flash 960ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    animation-delay: var(--flash-delay, 0ms);
+  }
+
+  /* Headings & Hero Display Numerals ONLY: include tight optical glow/shine */
+  .app-shell[data-app-ready="true"]
+    :is(h1, h2, h3, h4, .hero-display, .telemetry-plate-num, .kpi-value)
+    .flash-phrase.is-active
+    .flash-word {
+    animation-name: rx-heading-word-flash;
+    animation-duration: 1080ms;
+  }
+
+  /* Hold sections steady until app is loaded AND section arrives in view */
+  .rx-observe:not(.is-inview) {
+    opacity: 0.02;
+    translate: 0 10px;
+  }
+
+  .app-shell[data-app-ready="true"] .rx-observe.is-inview {
+    animation: rx-block-flash-sweep 880ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    animation-delay: var(--section-delay, 0ms);
+  }
+
+  /* Line-by-line normal text: crisp accurate flash, ZERO text-shadow */
+  .app-shell[data-app-ready="true"] .rx-observe.is-inview .rx-line {
+    animation: rx-body-line-flash 980ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    animation-delay: var(--line-delay, 0ms);
+  }
+
+  /* Line-by-line headings & KPI values ONLY: tight optical gleam */
+  .app-shell[data-app-ready="true"]
+    .rx-observe.is-inview
+    :is(h1, h2, h3, h4, .kpi-value).rx-line {
+    animation-name: rx-heading-line-flash;
+    animation-duration: 1080ms;
+  }
+
+  /* Sidebar & topbar: crisp sequential contrast reveal, ZERO glow/shine */
+  .app-shell[data-app-ready="true"] .sidebar.is-chrome-ready .nav-item-btn,
+  .app-shell[data-app-ready="true"] .topbar.is-chrome-ready :is(.topbar-corridor, .topbar-sub, .badge, .btn) {
+    animation: rx-body-line-flash 960ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    animation-delay: var(--line-delay, 0ms);
+  }
+
+  .app-shell[data-app-ready="true"] .app-footer.is-inview :is(span, button) {
+    animation: rx-body-line-flash 940ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    animation-delay: var(--line-delay, 0ms);
   }
 }

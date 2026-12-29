@@ -41,10 +41,15 @@
 .btn-primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
+  border-color: var(--color-primary-active);
+  box-shadow: var(--shadow-xs);
 }
+
 .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  box-shadow: var(--shadow-sm);
 }
+
 .btn-primary:active:not(:disabled) {
   background: var(--color-primary-active);
 }
@@ -53,7 +58,9 @@
   background: var(--color-surface-elevated);
   border-color: var(--color-border-strong);
   color: var(--color-text-primary);
+  box-shadow: var(--shadow-xs);
 }
+
 .btn-secondary:hover:not(:disabled) {
   background: var(--color-surface-interactive);
 }
@@ -62,6 +69,7 @@
   background: transparent;
   color: var(--color-text-secondary);
 }
+
 .btn-ghost:hover:not(:disabled) {
   background: var(--color-surface-interactive);
   color: var(--color-text-primary);
@@ -71,6 +79,7 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+
 .btn-accent:hover:not(:disabled) {
   background: var(--color-accent-hover);
 }
@@ -80,12 +89,14 @@
   border-color: var(--color-error);
   color: var(--color-error);
 }
+
 .btn-danger:hover:not(:disabled) {
   background: var(--color-error);
   color: var(--color-text-inverse);
 }
 
 @media (pointer: coarse) {
+
   .btn,
   .btn-icon {
     min-block-size: 44px;
@@ -93,14 +104,20 @@
   }
 }
 
-/* --- Cards / Panels --- */
+/* --- Cards / Panels (Local directional surface lighting + soft penumbra shadow) --- */
 .card {
-  background: var(--color-surface);
+  position: relative;
+  background-color: var(--color-surface);
+  background-image: var(--surface-sheen);
   border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-strong);
+  border-left-color: var(--color-border-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
+  overflow: hidden;
 }
 
 .card-header {
@@ -143,13 +160,354 @@
 }
 
 .kpi-card {
-  background: var(--color-surface);
+  position: relative;
+  background-color: var(--color-surface);
+  background-image: var(--surface-sheen);
   border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-strong);
+  border-left-color: var(--color-border-strong);
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  overflow: hidden;
+}
+
+/* --- Ribbed Architectural Hero Console + Train Banner --- */
+.hero-console {
+  position: relative;
+  background-color: var(--color-surface);
+  background-image:
+    var(--surface-sheen),
+    repeating-linear-gradient(to right,
+      transparent,
+      transparent 16px,
+      rgba(10, 12, 10, 0.12) 16px,
+      rgba(10, 12, 10, 0.12) 19px);
+  border: 1.5px solid var(--color-border);
+  border-top-color: var(--color-border-strong);
+  border-left-color: var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow: hidden;
+}
+
+/* Full-bleed Framed Hero Train Visual (tuned for 16-inch Retina clarity) */
+.hero-train-frame {
+  position: relative;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-recessed), var(--shadow-md);
+  background: var(--raw-plate-orange-bg);
+  overflow: hidden;
+  aspect-ratio: 16 / 7;
+  min-block-size: 240px;
+  max-block-size: 500px;
+}
+
+.hero-train-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  display: block;
+}
+
+.hero-train-shadow-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+      rgba(18, 20, 18, 0.56) 0%,
+      rgba(18, 20, 18, 0.14) 24%,
+      transparent 45%);
+  pointer-events: none;
+}
+
+.hero-train-caption {
+  position: absolute;
+  inset-inline: var(--space-4);
+  inset-block-end: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.hero-train-badge {
+  background: var(--color-plate-celadon-bg);
+  color: var(--color-plate-celadon-fg);
+  border: 1px solid rgba(28, 30, 28, 0.45);
+  box-shadow: var(--shadow-xs);
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.hero-train-spec {
+  background: rgba(34, 38, 35, 0.86);
+  color: var(--raw-text-primary-dark);
+  border: 1px solid var(--raw-border-dark);
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.hero-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding-block-end: var(--space-2);
+  border-block-end: 2px solid var(--color-text-primary);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.hero-headline-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hero-display {
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: var(--color-text-primary);
+}
+
+.hero-subline {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-sage-text);
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+.hero-lead {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  max-inline-size: 62ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Recessed mini 2-phase timeline echoing Orion N5 Phase 1 / Phase 2 strips */
+.hero-timeline-shell {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-recessed);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hero-timeline-headers {
+  display: grid;
+  grid-template-columns: 1fr 1.618fr;
+  gap: var(--space-3);
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.hero-phase-label-orange {
+  color: var(--color-signal-text);
+  padding-block-end: 4px;
+  border-block-end: 3px solid var(--raw-plate-orange-bg);
+}
+
+.hero-phase-label-celadon {
+  color: var(--color-text-primary);
+  padding-block-end: 4px;
+  border-block-end: 3px solid var(--raw-plate-celadon-bg);
+}
+
+.hero-timeline-track {
+  position: relative;
+  block-size: 36px;
+  background-color: var(--color-bg);
+  background-image: linear-gradient(to right,
+      var(--color-border-subtle) 1px,
+      transparent 1px);
+  background-size: 16.66% 100%;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.hero-phase-block {
+  position: absolute;
+  inset-block: 5px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  padding-inline: 6px;
+  font-family: var(--font-family-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-phase-block.is-orange {
+  background: var(--color-plate-orange-bg);
+  color: var(--color-plate-orange-fg);
+}
+
+.hero-phase-block.is-celadon {
+  background: var(--color-plate-celadon-bg);
+  color: var(--color-plate-celadon-fg);
+}
+
+.hero-phase-block.is-sage {
+  background: var(--raw-sage-dark);
+  color: #161a17;
+}
+
+/* Right Column: Stacked Telemetry Plates ("34" / "95" inspired) */
+.hero-plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.telemetry-plate {
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-plate);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 186px;
+  border: 1.5px solid rgba(28, 30, 28, 0.36);
+  overflow: hidden;
+}
+
+.telemetry-plate.is-celadon {
+  background-color: var(--color-plate-celadon-bg);
+  background-image: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.08) 38%,
+      rgba(24, 30, 24, 0.14) 100%);
+  color: var(--color-plate-celadon-fg);
+}
+
+.telemetry-plate.is-orange {
+  background-color: var(--color-plate-orange-bg);
+  background-image: linear-gradient(135deg,
+      rgba(255, 238, 224, 0.30) 0%,
+      rgba(255, 238, 224, 0.06) 38%,
+      rgba(42, 16, 8, 0.18) 100%);
+  color: var(--color-plate-orange-fg);
+}
+
+.telemetry-plate-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid currentColor;
+}
+
+.telemetry-plate-num {
+  font-family: var(--font-family-mono);
+  font-size: clamp(2.1rem, 1.8rem + 1.2vw, 3rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-plate-foot {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.telemetry-plate.is-celadon .telemetry-plate-foot {
+  color: var(--color-plate-celadon-muted);
+}
+
+.telemetry-plate.is-orange .telemetry-plate-foot {
+  color: var(--color-plate-orange-muted);
+}
+
+@media (max-width: 1080px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-plate {
+    min-block-size: 148px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-console {
+    padding: var(--space-4);
+  }
+
+  .hero-plates {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-timeline-headers {
+    grid-template-columns: 1fr;
+  }
 }
 
 .kpi-label {
@@ -186,6 +544,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 @media (max-width: 520px) {
   .kpi-grid {
     grid-template-columns: 1fr;
@@ -201,7 +560,7 @@
 
 .grid-asymmetric {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -220,6 +579,7 @@
 }
 
 @media (max-width: 1080px) {
+
   .grid-2,
   .grid-asymmetric,
   .grid-map,
@@ -247,11 +607,13 @@
   color: var(--color-dept-eng);
   border-color: var(--color-dept-eng);
 }
+
 .badge-snt {
   background: var(--color-dept-snt-soft);
   color: var(--color-dept-snt);
   border-color: var(--color-dept-snt);
 }
+
 .badge-trd {
   background: var(--color-dept-trd-soft);
   color: var(--color-dept-trd);
@@ -262,22 +624,27 @@
   background: var(--color-success-soft);
   color: var(--color-success);
 }
+
 .badge-warning {
   background: var(--color-warning-soft);
   color: var(--color-warning);
 }
+
 .badge-error {
   background: var(--color-error-soft);
   color: var(--color-error);
 }
+
 .badge-info {
   background: var(--color-info-soft);
   color: var(--color-info);
 }
+
 .badge-neutral {
   background: var(--color-surface-interactive);
   color: var(--color-text-secondary);
 }
+
 .badge-shared {
   background: var(--color-primary-soft);
   color: var(--color-primary);
@@ -335,6 +702,7 @@
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-recessed);
   padding: 0.5rem 0.75rem;
   min-block-size: 40px;
   inline-size: 100%;
@@ -491,6 +859,7 @@ input[type="range"] {
 }
 
 @container (width < 620px) {
+
   .data-table.responsive-stack,
   .data-table.responsive-stack thead,
   .data-table.responsive-stack tbody,
@@ -616,16 +985,19 @@ input[type="range"] {
   border-color: var(--color-success);
   color: var(--color-success);
 }
+
 .alert-error {
   background: var(--color-error-soft);
   border-color: var(--color-error);
   color: var(--color-error);
 }
+
 .alert-warning {
   background: var(--color-warning-soft);
   border-color: var(--color-warning);
   color: var(--color-warning);
 }
+
 .alert-info {
   background: var(--color-info-soft);
   border-color: var(--color-info);
@@ -649,6 +1021,7 @@ input[type="range"] {
   color: var(--color-text-primary);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   padding: var(--space-3) var(--space-4);
   display: flex;
   align-items: flex-start;
@@ -660,6 +1033,7 @@ input[type="range"] {
   border-color: var(--color-error);
   background: var(--color-error-soft);
 }
+
 .toast.is-success {
   border-color: var(--color-success);
   background: var(--color-success-soft);
@@ -773,7 +1147,8 @@ input[type="range"] {
 
 .gantt-lane {
   position: relative;
-  background: var(--color-surface-elevated);
+  background: var(--color-bg-subtle);
+  box-shadow: var(--shadow-recessed);
   min-block-size: 56px;
 }
 
@@ -823,27 +1198,34 @@ input[type="range"] {
 
 .gantt-block-btn:hover {
   z-index: 4;
+  box-shadow: var(--shadow-sm);
   outline: 1.5px solid var(--color-text-primary);
   outline-offset: -1px;
 }
 
 .gantt-block-btn.dept-ENG {
-  background: var(--color-dept-eng-soft);
-  border-color: var(--color-dept-eng);
-  color: var(--color-dept-eng);
+  background: var(--color-plate-celadon-bg);
+  border-color: rgba(40, 40, 40, 0.35);
+  color: var(--color-plate-celadon-fg);
+  box-shadow: var(--shadow-xs);
 }
+
 .gantt-block-btn.dept-SNT {
-  background: var(--color-dept-snt-soft);
-  border-color: var(--color-dept-snt);
-  color: var(--color-dept-snt);
+  background: var(--raw-sage-dark);
+  border-color: rgba(24, 28, 25, 0.4);
+  color: #161a17;
+  box-shadow: var(--shadow-xs);
 }
+
 .gantt-block-btn.dept-TRD {
-  background: var(--color-dept-trd-soft);
-  border-color: var(--color-dept-trd);
-  color: var(--color-dept-trd);
+  background: var(--color-plate-orange-bg);
+  border-color: rgba(40, 40, 40, 0.35);
+  color: var(--color-plate-orange-fg);
+  box-shadow: var(--shadow-xs);
 }
+
 .gantt-block-btn.is-shared {
-  border-block-end: 3px solid var(--color-primary);
+  border-block-end: 3px solid var(--color-text-primary);
 }
 
 /* --- Agent Trace Steps --- */
@@ -863,8 +1245,12 @@ input[type="range"] {
   align-items: start;
   padding: var(--space-3);
   border: 1px solid var(--color-border-subtle);
+  border-top-color: var(--color-border);
+  border-left-color: var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
+  background-color: var(--color-bg-subtle);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--shadow-sm);
 }
 
 .trace-index {
@@ -906,4 +1292,93 @@ input[type="range"] {
   gap: var(--space-3);
   padding: var(--space-10) var(--space-5);
   color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
+   Light Mode Editorial Arrangement (Matches Uploaded Reference Slides)
+   #C4D8C6 dominant canvas · crisp #282828 structural frames · #FE704B hero pop
+   ========================================================================== */
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-console,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .card,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .kpi-card {
+  background-color: var(--color-surface);
+  background-image: var(--surface-sheen);
+  border: 1.5px solid var(--raw-text-primary-light);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates {
+  gap: 0;
+  border: 1.5px solid var(--raw-text-primary-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-plate);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate.is-celadon {
+  order: 2;
+  background-color: var(--raw-bg-light);
+  background-image: none;
+  border-inline-start: 1.5px solid var(--raw-text-primary-light);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate.is-orange {
+  order: 1;
+  background-color: var(--raw-accent-light);
+  background-image: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .btn-secondary {
+  background: transparent;
+  border: 1.5px solid var(--raw-text-primary-light);
+  color: var(--raw-text-primary-light);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface-interactive);
+}
+
+@media (max-width: 560px) {
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate.is-celadon {
+    border-inline-start: 0;
+    border-block-start: 1.5px solid var(--raw-text-primary-light);
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-console,
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .card,
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .kpi-card {
+    background-color: var(--color-surface);
+    background-image: var(--surface-sheen);
+    border: 1.5px solid var(--raw-text-primary-light);
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates {
+    gap: 0;
+    border: 1.5px solid var(--raw-text-primary-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-plate);
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates .telemetry-plate {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates .telemetry-plate.is-celadon {
+    order: 2;
+    background-color: var(--raw-bg-light);
+    background-image: none;
+    border-inline-start: 1.5px solid var(--raw-text-primary-light);
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates .telemetry-plate.is-orange {
+    order: 1;
+    background-color: var(--raw-accent-light);
+    background-image: none;
+  }
 }

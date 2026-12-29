@@ -31,6 +31,7 @@ export function AppShell({
   onOpenNewRequest,
   onResetDataset,
   resetting,
+  appReady = false,
   children,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -42,7 +43,8 @@ export function AppShell({
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-app-ready={appReady ? "true" : "false"}>
+      <div className="global-lighting-layer" aria-hidden="true" />
       <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content
       </a>
@@ -56,7 +58,7 @@ export function AppShell({
       ) : null}
 
       <aside
-        className={`sidebar ${drawerOpen ? "is-open" : ""}`}
+        className={`sidebar ${drawerOpen ? "is-open" : ""} ${appReady ? "is-chrome-ready" : ""}`}
         aria-label="Workspace navigation"
       >
         <div className="sidebar-brand" style={{ justifyContent: "space-between" }}>
@@ -84,7 +86,7 @@ export function AppShell({
         <nav className="sidebar-nav" aria-label="Primary">
           <div className="nav-section-label">Control Desk</div>
           <ul className="nav-list">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               const isCurrent = activeView === item.id;
               return (
@@ -92,6 +94,7 @@ export function AppShell({
                   <button
                     type="button"
                     className="nav-item-btn"
+                    style={{ "--line-delay": `${idx * 130}ms` }}
                     aria-current={isCurrent ? "page" : undefined}
                     onClick={() => handleNav(item.id)}
                   >
@@ -129,7 +132,7 @@ export function AppShell({
       </aside>
 
       <div className="main-column">
-        <header className="topbar">
+        <header className={`topbar ${appReady ? "is-chrome-ready" : ""}`}>
           <div className="topbar-left">
             <button
               type="button"
@@ -159,6 +162,7 @@ export function AppShell({
           <div className="topbar-right">
             {latestRun ? (
               <span
+                style={{ "--line-delay": "220ms" }}
                 className={
                   latestRun.validation_passed
                     ? "badge badge-success"
@@ -171,6 +175,7 @@ export function AppShell({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              style={{ "--line-delay": "340ms" }}
               onClick={onOpenNewRequest}
             >
               + New Request
