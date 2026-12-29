@@ -183,7 +183,7 @@
 }
 
 .hero-sticky-tail {
-  block-size: 440px;
+  block-size: 640px;
   pointer-events: none;
 }
 
@@ -222,7 +222,7 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   pointer-events: none;
-  will-change: clip-path;
+  will-change: bottom, opacity;
 }
 
 .hero-meta-bar {
@@ -442,6 +442,11 @@
 
 .hero-layer-bg {
   z-index: 0;
+}
+
+.hero-layer-ground-text {
+  z-index: 0;
+  pointer-events: none;
 }
 
 .hero-layer-train {

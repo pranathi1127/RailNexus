@@ -57,7 +57,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export const HERO_SCROLL_RANGE = 380;
-const HERO_DEPART_RANGE = 440;
+const HERO_DEPART_RANGE = 640;
 const HERO_TOTAL_RANGE = HERO_SCROLL_RANGE + HERO_DEPART_RANGE;
 
 // C1-continuous flow curve: zero sluggish launch, brisk mid-glide, and a decisive
@@ -94,6 +94,7 @@ export function OverviewPage({
   const morphBgLayerRef = useRef(null);
   const morphTrainLayerRef = useRef(null);
   const morphBgRef = useRef(null);
+  const morphGroundTextRef = useRef(null);
   const morphTrainRef = useRef(null);
   const backdropRef = useRef(null);
   const hudRef = useRef(null);
@@ -156,15 +157,11 @@ export function OverviewPage({
         return;
       }
       const rawScrollY = window.scrollY || window.pageYOffset || 0;
-      const navH = navbarEl.offsetHeight || 84;
-      const gridTop = heroGridEl.getBoundingClientRect().top;
-      // Symmetric forward & reverse coupling:
-      // Hide immediately whenever the hero train/bay is present (animPos or rawScrollY < HERO_TOTAL_RANGE);
-      // reveal smoothly only once the train has disappeared and RAILNEXUS approaches the top.
-      const trainPresent = animPos < HERO_TOTAL_RANGE - 4 || rawScrollY < HERO_TOTAL_RANGE - 4;
-      const appearEnd = navH + 14;
-      const appearStart = navH + 56;
-      const nOpacity = trainPresent ? 0 : 1 - smoothstep(gridTop, appearEnd, appearStart);
+      // Reveal and hide the train navbar in exact lockstep with RAILNEXUS Stage 2
+      // (departP 0.64 -> 0.96), once the hero train and corridor bay have fully exited.
+      const navPos = Math.min(animPos, rawScrollY);
+      const navDepartP = rangeProgress(navPos, HERO_SCROLL_RANGE, HERO_TOTAL_RANGE);
+      const nOpacity = smoothstep(navDepartP, 0.64, 0.96);
       if (nOpacity >= 0.995) {
         navbarEl.style.opacity = "1";
         navbarEl.style.transform = "translate3d(0, 0, 0)";
@@ -183,12 +180,17 @@ export function OverviewPage({
     const applyFrame = (scrollPos) => {
       const rawP = rangeProgress(scrollPos, 0, HERO_SCROLL_RANGE);
       const departP = rangeProgress(scrollPos, HERO_SCROLL_RANGE, HERO_TOTAL_RANGE);
+      // Two strictly non-overlapping sub-stages inside Phase B:
+      //   Stage 1 (departP 0.00 -> 0.62): Train drives left & corridor/bay fade completely out.
+      //   Stage 2 (departP 0.64 -> 1.00): RAILNEXUS & lower sections gradually appear.
+      const exitP = rangeProgress(departP, 0.0, 0.62);
       const e = easeFlow(rawP);
-      const ed = easeFlow(departP);
+      const ed = easeFlow(exitP);
 
       const morphBgLayer = morphBgLayerRef.current;
       const morphTrainLayer = morphTrainLayerRef.current;
       const morphBg = morphBgRef.current;
+      const morphGroundText = morphGroundTextRef.current;
       const morphTrain = morphTrainRef.current;
       const slotEl = slotRef.current;
       const bgStageEl = bgStageRef.current;
@@ -242,8 +244,8 @@ export function OverviewPage({
           bgStageEl.style.visibility = "visible";
         } else {
           const bayScale = 1 - ed * 0.36;
-          // Stay solid while train exits; fade cleanly once train has cleared out
-          const bayFade = 1 - smoothstep(departP, 0.72, 0.96);
+          // Stay solid while train exits; fade completely out before RAILNEXUS appears
+          const bayFade = 1 - smoothstep(exitP, 0.66, 0.96);
           bgStageEl.style.transform = `translate3d(0, ${(-ed * 32).toFixed(1)}px, 0) scale(${bayScale.toFixed(4)})`;
           bgStageEl.style.opacity = bayFade.toFixed(3);
           bgStageEl.style.visibility = bayFade <= 0.005 ? "hidden" : "visible";
@@ -264,25 +266,33 @@ export function OverviewPage({
         }
       }
 
-      const chromeFade = 1 - smoothstep(departP, 0.70, 0.97);
+      const gridReveal = smoothstep(departP, 0.64, 0.96);
+      const lowerReveal = smoothstep(departP, 0.72, 1.0);
+      const gridH = heroGridEl ? heroGridEl.offsetHeight : 0;
+      const chromeFade = 1 - smoothstep(exitP, 0.66, 0.98);
       if (metaBarEl) {
         metaBarEl.style.opacity = chromeFade.toFixed(3);
         metaBarEl.style.visibility = chromeFade <= 0.005 ? "hidden" : "visible";
       }
 
       if (consoleBgEl) {
-        consoleBgEl.style.clipPath =
-          shiftPx <= 0.5 ? "" : `inset(0 0 ${shiftPx.toFixed(1)}px 0)`;
+        const bgBottom = Math.max(0, gridH - 4);
+        consoleBgEl.style.clipPath = "";
+        consoleBgEl.style.bottom = bgBottom <= 0.5 ? "" : `${bgBottom.toFixed(1)}px`;
         consoleBgEl.style.opacity = chromeFade.toFixed(3);
         consoleBgEl.style.visibility = chromeFade <= 0.005 ? "hidden" : "visible";
       }
 
       if (heroGridEl) {
+        const enterLift = (1 - gridReveal) * 32;
+        const gridY = -shiftPx + enterLift;
         heroGridEl.style.transform =
-          shiftPx <= 0.5 ? "" : `translate3d(0, ${(-shiftPx).toFixed(1)}px, 0)`;
-        const topRad = Math.round(smoothstep(departP, 0.45, 0.90) * 10);
-        heroGridEl.style.borderRadius =
-          topRad > 0 ? `${topRad}px ${topRad}px var(--radius-lg) var(--radius-lg)` : "";
+          Math.abs(gridY) <= 0.5 ? "" : `translate3d(0, ${gridY.toFixed(1)}px, 0)`;
+        heroGridEl.style.opacity = gridReveal.toFixed(3);
+        heroGridEl.style.visibility = gridReveal <= 0.005 ? "hidden" : "visible";
+        heroGridEl.style.pointerEvents = gridReveal >= 0.4 ? "auto" : "none";
+        heroGridEl.style.borderRadius = "var(--radius-lg)";
+        heroGridEl.style.borderTopColor = "var(--color-border-strong)";
       }
 
       if (lowerBodyEl) {
@@ -294,10 +304,13 @@ export function OverviewPage({
           // Collapse the empty layout box left behind by translate3d so the footer sits flush
           lowerBodyEl.style.marginBottom = `${(-shiftPx).toFixed(1)}px`;
         }
+        lowerBodyEl.style.opacity = lowerReveal.toFixed(3);
+        lowerBodyEl.style.visibility = lowerReveal <= 0.005 ? "hidden" : "visible";
+        lowerBodyEl.style.pointerEvents = lowerReveal >= 0.4 ? "auto" : "none";
       }
 
       if (heroDividerEl) {
-        heroDividerEl.style.opacity = smoothstep(departP, 0.0, 0.35).toFixed(3);
+        heroDividerEl.style.opacity = "0";
       }
 
       // Single crisp handoff at exact pixel lock (0.994): ZERO semi-transparent double-train ghost!
@@ -346,6 +359,7 @@ export function OverviewPage({
         morphTrainLayer.style.visibility = "visible";
         morphTrainLayer.style.opacity = "1";
         morphBg.style.transform = tf;
+        if (morphGroundText) morphGroundText.style.transform = tf;
         morphTrain.style.transform = tf;
       }
 
@@ -648,6 +662,12 @@ export function OverviewPage({
                 alt=""
                 className="hero-morph-img"
               />
+              <img
+                ref={morphGroundTextRef}
+                src="/hero-ground-text.png"
+                alt=""
+                className="hero-morph-img"
+              />
               <div className="hero-morph-vignette" />
             </div>
             <div ref={morphTrainLayerRef} className="hero-morph-layer hero-morph-train-layer" aria-hidden="true">
@@ -740,6 +760,13 @@ export function OverviewPage({
                   alt=""
                   className="hero-train-img hero-layer-bg"
                   loading="eager"
+                />
+                <img
+                  src="/hero-ground-text.png"
+                  alt=""
+                  className="hero-train-img hero-layer-ground-text"
+                  loading="eager"
+                  aria-hidden="true"
                 />
                 <div className="hero-train-shadow-overlay" />
               </div>
