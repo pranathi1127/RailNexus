@@ -64,6 +64,7 @@ export default function App() {
   const [optimizing, setOptimizing] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [newReqOpen, setNewReqOpen] = useState(false);
+  const [staticMode, setStaticMode] = useState(() => api.isStaticMode());
   const [toasts, setToasts] = useState([]);
 
   const [overview, setOverview] = useState(null);
@@ -310,6 +311,18 @@ export default function App() {
     loadAll(true);
   }, [loadAll]);
 
+  useEffect(() => api.onStaticModeChange(setStaticMode), []);
+
+  const handleReconnect = useCallback(async () => {
+    const ok = await api.retryLiveBackend();
+    if (ok) {
+      pushToast("Reconnected to live FastAPI backend.", "success");
+      await loadAll(false);
+    } else {
+      pushToast("Live backend still unreachable; continuing with static snapshot.", "info");
+    }
+  }, [loadAll, pushToast]);
+
   const handleOptimize = async (payload) => {
     setOptimizing(true);
     try {
@@ -391,7 +404,19 @@ export default function App() {
         <LoadingState />
       ) : error ? (
         <ErrorBanner message={error} onRetry={() => loadAll(true)} />
-      ) : activeView === "overview" ? (
+      ) : (
+        <>
+          {staticMode && activeView !== "overview" ? (
+            <div className="alert alert-info" role="status" style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+              <span>
+                <strong>Static snapshot mode</strong> · Backend is offline, so you are viewing cached real CP-SAT &amp; ML output. Changes stay in this browser session only.
+              </span>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleReconnect}>
+                Retry Live
+              </button>
+            </div>
+          ) : null}
+          {activeView === "overview" ? (
         <OverviewPage
           overview={overview}
           latestRun={latestRun}
@@ -440,6 +465,8 @@ export default function App() {
           onDataChanged={() => loadAll(false)}
           onNotify={pushToast}
         />
+      )}
+        </>
       )}
 
       <NewRequestDialog
