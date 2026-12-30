@@ -27,13 +27,47 @@ export function RevealSection({
       return undefined;
     }
 
+    let scrollCheck = null;
+    const clearScrollCheck = () => {
+      if (scrollCheck) {
+        window.removeEventListener("scroll", scrollCheck);
+        scrollCheck = null;
+      }
+    };
+
+    const tryReveal = (target) => {
+      const isHeroConsole = target.classList.contains("hero-console");
+      const style = typeof window !== "undefined" ? window.getComputedStyle(target) : null;
+      const isHiddenBehindHero =
+        !isHeroConsole &&
+        style &&
+        (style.visibility === "hidden" || parseFloat(style.opacity || "1") <= 0.05);
+      if (isHiddenBehindHero) {
+        if (!scrollCheck && typeof window !== "undefined") {
+          scrollCheck = () => {
+            const rect = target.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+              tryReveal(target);
+            }
+          };
+          window.addEventListener("scroll", scrollCheck, { passive: true });
+        }
+        return false;
+      }
+      clearScrollCheck();
+      setVisible(true);
+      if (!isHeroConsole) {
+        revealSound.playLineTick(0);
+      }
+      observer.unobserve(target);
+      return true;
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setVisible(true);
-            revealSound.playLineTick(0);
-            observer.unobserve(entry.target);
+            tryReveal(entry.target);
           }
         });
       },
@@ -41,7 +75,10 @@ export function RevealSection({
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      clearScrollCheck();
+    };
   }, [resetKey]);
 
   return (

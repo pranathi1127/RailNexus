@@ -3,7 +3,7 @@ import { AppShell, NAV_ITEMS } from "./components/layout/AppShell";
 import { useThemeScheme } from "./components/ui/ThemeToggle";
 import { ErrorBanner, LoadingState, ToastRegion } from "./components/ui/StateViews";
 import { NewRequestDialog } from "./components/sections/NewRequestDialog";
-import { OverviewPage } from "./pages/OverviewPage";
+import { HERO_TOTAL_RANGE, OverviewPage } from "./pages/OverviewPage";
 import { NetworkMapPage } from "./pages/NetworkMapPage";
 import { BlockPlanningPage } from "./pages/BlockPlanningPage";
 import { SimulationPage } from "./pages/SimulationPage";
@@ -51,6 +51,7 @@ function writeSavedScroll(view, y) {
 export default function App() {
   const { scheme, setScheme, resolvedDark } = useThemeScheme();
   const [activeView, setActiveView] = useState(readInitialView);
+  const [heroJumpKey, setHeroJumpKey] = useState(0);
   const overviewStartScrollRef = useRef(readSavedScroll("overview"));
   const overviewLandRailRef = useRef(false);
   const pendingScrollRestoreRef = useRef(true);
@@ -211,7 +212,22 @@ export default function App() {
     if (!targets.length) return undefined;
 
     const scheduledTimers = [];
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isHeroBlocking = () => {
+      if (activeView !== "overview" || reducedMotion) return false;
+      return (window.scrollY || window.pageYOffset || 0) < HERO_TOTAL_RANGE - 40;
+    };
+    revealSound.setSuppressed(isHeroBlocking());
+    const playSafeTick = (idx) => {
+      if (isHeroBlocking()) return;
+      revealSound.playLineTick(idx);
+    };
+
     const stampLines = (container, baseDelayMs) => {
+      if (isHeroBlocking()) return;
       const lines = Array.from(
         container.querySelectorAll(
           ".card-header h2, .card-header h3, .card-subtitle, .kpi-label, .kpi-value, .kpi-foot, .page-header p, tbody tr, .trace-item, .field, .toolbar"
@@ -223,13 +239,13 @@ export default function App() {
         line.classList.add("rx-line");
         line.style.setProperty("--line-delay", `${delay}ms`);
         if (idx < 4) {
-          const timer = setTimeout(() => revealSound.playLineTick(idx), delay);
+          const timer = setTimeout(() => playSafeTick(idx), delay);
           scheduledTimers.push(timer);
         }
       });
 
       if (!lines.length && !container.classList.contains("hero-console")) {
-        const timer = setTimeout(() => revealSound.playLineTick(0), baseDelayMs);
+        const timer = setTimeout(() => playSafeTick(0), baseDelayMs);
         scheduledTimers.push(timer);
       }
     };
@@ -247,30 +263,64 @@ export default function App() {
       el.style.removeProperty("--section-delay");
     });
 
+    const revealEligible = (el, batchIdx) => {
+      const secDelay = batchIdx * 220;
+      el.style.setProperty("--section-delay", `${secDelay}ms`);
+      el.classList.add("is-inview");
+      stampLines(el, secDelay + 120);
+      observer.unobserve(el);
+    };
+
+    const pendingWhileHeroActive = new Set();
     const observer = new IntersectionObserver(
       (entries) => {
         let batchIdx = 0;
         entries.forEach((entry) => {
+          const el = entry.target;
           if (entry.isIntersecting) {
-            const el = entry.target;
-            const secDelay = batchIdx * 220;
+            if (isHeroBlocking()) {
+              // Defer reveals & sound until the user scrolls past the hero/corridor
+              pendingWhileHeroActive.add(el);
+              return;
+            }
+            pendingWhileHeroActive.delete(el);
+            revealEligible(el, batchIdx);
             batchIdx += 1;
-            el.style.setProperty("--section-delay", `${secDelay}ms`);
-            el.classList.add("is-inview");
-            stampLines(el, secDelay + 120);
-            observer.unobserve(el);
+          } else {
+            pendingWhileHeroActive.delete(el);
           }
         });
       },
       { threshold: 0.08, rootMargin: "0px 0px -16px 0px" }
     );
 
+    const onScrollPastHero = () => {
+      const blocked = isHeroBlocking();
+      revealSound.setSuppressed(blocked);
+      if (blocked || !pendingWhileHeroActive.size) return;
+      let batchIdx = 0;
+      Array.from(pendingWhileHeroActive).forEach((el) => {
+        pendingWhileHeroActive.delete(el);
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          revealEligible(el, batchIdx);
+          batchIdx += 1;
+        }
+      });
+    };
+
     targets.forEach((el) => observer.observe(el));
+    if (activeView === "overview") {
+      window.addEventListener("scroll", onScrollPastHero, { passive: true });
+    }
     return () => {
       observer.disconnect();
+      if (activeView === "overview") {
+        window.removeEventListener("scroll", onScrollPastHero);
+      }
       scheduledTimers.forEach((t) => clearTimeout(t));
     };
-  }, [activeView, appReady]);
+  }, [activeView, appReady, heroJumpKey]);
 
   const loadAll = useCallback(async (showSpinner = false) => {
     if (showSpinner) setLoading(true);
@@ -369,12 +419,23 @@ export default function App() {
   };
 
   const handleNavigate = useCallback(
-    (nextView) => {
+    (nextView, options = {}) => {
       if (typeof window !== "undefined") {
         writeSavedScroll(activeView, window.scrollY || window.pageYOffset || 0);
       }
-      if (nextView === "overview") {
-        // When returning from another section, open directly on RAILNEXUS at the top;
+      if (nextView === "overview" && options?.startAtHero) {
+        // Clicking the RAILNEXUS engine always returns to the very start (hero section at scrollY = 0)
+        // and immediately silences any reveal sound while on the hero screen.
+        revealSound.setSuppressed(true);
+        overviewLandRailRef.current = false;
+        overviewStartScrollRef.current = 0;
+        writeSavedScroll("overview", 0);
+        if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+        setHeroJumpKey((k) => k + 1);
+      } else if (nextView === "overview") {
+        // When returning from another section via the Overview coach, open directly on RAILNEXUS;
         // scrolling upward still brings back CORRIDOR BLOCK CONTROL and the hero anytime.
         overviewLandRailRef.current = true;
         overviewStartScrollRef.current = 0;
@@ -423,6 +484,7 @@ export default function App() {
           appReady={appReady}
           initialScrollY={overviewStartScrollRef.current}
           landAtRailnexus={overviewLandRailRef.current}
+          heroJumpKey={heroJumpKey}
           onRunOptimize={() => handleOptimize(null)}
           optimizing={optimizing}
           onNavigate={handleNavigate}

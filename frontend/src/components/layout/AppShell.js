@@ -104,8 +104,8 @@ export function AppShell({
     };
   }, []);
 
-  const handleNav = (id) => {
-    onNavigate(id);
+  const handleNav = (id, options) => {
+    onNavigate(id, options);
     setMenuOpen(false);
   };
 
@@ -129,9 +129,9 @@ export function AppShell({
             <button
               type="button"
               className="train-engine"
-              onClick={() => handleNav("overview")}
-              aria-label="RAILNEXUS Operations Overview"
-              title="RAILNEXUS"
+              onClick={() => handleNav("overview", { startAtHero: true })}
+              aria-label="RAILNEXUS Back to hero start"
+              title="Back to hero start"
             >
               <img
                 src="/nav-engine.png"

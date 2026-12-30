@@ -16,6 +16,7 @@ class RevealSoundEngine {
     this.buffer = null;
     this.loadingPromise = null;
     this.unlocked = false;
+    this.suppressed = false;
     this.lastPlayedAt = 0;
     this.pendingHeroCallback = null;
 
@@ -115,7 +116,12 @@ class RevealSoundEngine {
     }
   }
 
+  setSuppressed(flag) {
+    this.suppressed = Boolean(flag);
+  }
+
   playLineTick(_indexOffset = 0, force = false) {
+    if (this.suppressed) return;
     if (!this.unlocked || !this.ctx || !this.buffer) return;
     if (this._prefersReducedMotion()) return;
     if (this.ctx.state !== "running") return;

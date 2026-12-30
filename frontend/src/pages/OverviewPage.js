@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   BrandLogo,
@@ -23,7 +23,6 @@ import {
 } from "recharts";
 import { FlashText, RevealSection } from "../components/ui/ScrollFlash";
 import { deptBadgeClass, formatWindow, riskTier } from "../lib/format";
-import { revealSound } from "../lib/revealSound";
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload || !payload.length) return null;
@@ -58,7 +57,7 @@ function ChartTooltip({ active, payload, label }) {
 
 export const HERO_SCROLL_RANGE = 380;
 const HERO_DEPART_RANGE = 640;
-const HERO_TOTAL_RANGE = HERO_SCROLL_RANGE + HERO_DEPART_RANGE;
+export const HERO_TOTAL_RANGE = HERO_SCROLL_RANGE + HERO_DEPART_RANGE;
 
 // C1-continuous flow curve: zero sluggish launch, brisk mid-glide, and a decisive
 // settle (slope stays >= 0.55 at p=1 so the ending never stalls or creeps).
@@ -76,6 +75,7 @@ export function OverviewPage({
   appReady = false,
   initialScrollY = 0,
   landAtRailnexus = false,
+  heroJumpKey = 0,
   onRunOptimize,
   optimizing,
   onNavigate,
@@ -587,33 +587,8 @@ export function OverviewPage({
         navbarEl.style.pointerEvents = "";
       }
     };
-  }, [useMorphIntro, initialScrollY, landAtRailnexus]);
+  }, [useMorphIntro, initialScrollY, landAtRailnexus, heroJumpKey]);
 
-  // Play micro-flash ticks in exact sync with every Hero section line reveal
-  useEffect(() => {
-    if (!appReady) return undefined;
-    const heroDelays = [0, 220, 380, 600, 720, 980, 1150, 1350, 1600, 1840];
-    const timers = [];
-
-    const fireHeroSequence = () => {
-      heroDelays.forEach((delay, idx) => {
-        timers.push(setTimeout(() => revealSound.playLineTick(idx), delay));
-      });
-    };
-
-    const queued = revealSound.queueHeroIfLocked(() => {
-      // Short synced micro-flash confirmation cadence on first unlock
-      [0, 140, 280, 420].forEach((delay, idx) => {
-        timers.push(setTimeout(() => revealSound.playLineTick(idx), delay));
-      });
-    });
-
-    if (!queued) {
-      fireHeroSequence();
-    }
-
-    return () => timers.forEach((t) => clearTimeout(t));
-  }, [appReady]);
   const run = latestRun || overview?.latest_run;
   const counts = overview?.counts || {};
   const mlStats = overview?.ml_summary?.department_execution_stats || [];
