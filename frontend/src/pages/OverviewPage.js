@@ -887,17 +887,23 @@ export function OverviewPage({
             </div>
           </div>
 
-          {/* Golden Minor Segment (38.2%): Signature Paired Telemetry Plates */}
+          {/* Golden Minor Segment (38.2%): Interactive Signature Telemetry Plates */}
           <div className="hero-plates" aria-label="Primary telemetry plates">
-            <article className="telemetry-plate is-celadon">
-              <div className="telemetry-plate-top">
+            <button
+              type="button"
+              className="telemetry-plate is-celadon is-interactive"
+              onClick={() => onNavigate("planning")}
+              aria-label="Open Block Planning Gantt chart"
+            >
+              <span className="telemetry-plate-top">
                 <FlashText text="Scheduled" baseDelayMs={1150} stepMs={85} />
                 <IconPass size={15} />
-              </div>
-              <div className="telemetry-plate-num">
+              </span>
+              <span className="telemetry-hazard-bar" aria-hidden="true" />
+              <span className="telemetry-plate-num">
                 <FlashText text={schedDisplay} baseDelayMs={1350} stepMs={95} />
-              </div>
-              <div className="telemetry-plate-foot">
+              </span>
+              <span className="telemetry-plate-foot">
                 <strong>
                   <FlashText
                     text={run ? `${run.shared_block_count} Shared Groups` : "No active run"}
@@ -912,18 +918,27 @@ export function OverviewPage({
                     stepMs={65}
                   />
                 </span>
-              </div>
-            </article>
+                <span className="telemetry-plate-cta" aria-hidden="true">
+                  Open Gantt &rsaquo;&rsaquo;
+                </span>
+              </span>
+            </button>
 
-            <article className="telemetry-plate is-orange">
-              <div className="telemetry-plate-top">
+            <button
+              type="button"
+              className="telemetry-plate is-orange is-interactive"
+              onClick={() => onNavigate("simulation")}
+              aria-label="Open Disruption Simulation Studio"
+            >
+              <span className="telemetry-plate-top">
                 <FlashText text="Headway Impact" baseDelayMs={1400} stepMs={85} />
                 <IconBolt size={15} />
-              </div>
-              <div className="telemetry-plate-num">
+              </span>
+              <span className="telemetry-hazard-bar" aria-hidden="true" />
+              <span className="telemetry-plate-num">
                 <FlashText text={disruptDisplay} baseDelayMs={1600} stepMs={95} />
-              </div>
-              <div className="telemetry-plate-foot">
+              </span>
+              <span className="telemetry-plate-foot">
                 <strong>
                   <FlashText
                     text={`${counts.trains_delayed ?? 0} Delayed Trains`}
@@ -938,8 +953,11 @@ export function OverviewPage({
                     stepMs={65}
                   />
                 </span>
-              </div>
-            </article>
+                <span className="telemetry-plate-cta" aria-hidden="true">
+                  Simulate &rsaquo;&rsaquo;
+                </span>
+              </span>
+            </button>
           </div>
         </div>
       </RevealSection>
@@ -948,62 +966,81 @@ export function OverviewPage({
 
       {/* Lower dashboard sections glide up in lockstep with .hero-grid during Phase B */}
       <div ref={lowerBodyRef} className="overview-lower-sections">
-      {/* Secondary Supporting KPI Row */}
+      {/* Interactive Supporting KPI Row (each card carries a unique stencil shape) */}
       <RevealSection as="section" aria-label="Supporting corridor metrics" className="kpi-grid">
-        <article className="kpi-card">
-          <div className="kpi-label">
+        <button
+          type="button"
+          className="kpi-card is-interactive is-decal-hex"
+          onClick={() => onNavigate("planning")}
+        >
+          <span className="kpi-label">
             <FlashText text="Shared Blocks" />
             <IconLayers size={16} style={{ color: "var(--color-dept-eng)" }} />
-          </div>
-          <div className="kpi-value">
+          </span>
+          <span className="kpi-value">
             <FlashText text={run ? String(run.shared_block_count) : "--"} />
-          </div>
-          <div className="kpi-foot">
+          </span>
+          <span className="kpi-foot">
             <FlashText text="Multi-department groups" stepMs={28} />
-          </div>
-        </article>
+            <span className="kpi-action-hint" aria-hidden="true">&rsaquo;&rsaquo;</span>
+          </span>
+        </button>
 
-        <article className="kpi-card">
-          <div className="kpi-label">
+        <button
+          type="button"
+          className="kpi-card is-interactive is-decal-truss"
+          onClick={() => onNavigate("simulation")}
+        >
+          <span className="kpi-label">
             <FlashText text="Net Downtime" />
             <IconTimeline size={16} style={{ color: "var(--color-sage-text)" }} />
-          </div>
-          <div className="kpi-value">
+          </span>
+          <span className="kpi-value">
             <FlashText text={run ? `${run.total_downtime_min}m` : "--"} />
-          </div>
-          <div className="kpi-foot">
+          </span>
+          <span className="kpi-foot">
             <FlashText text="Combined track windows" stepMs={28} />
-          </div>
-        </article>
+            <span className="kpi-action-hint" aria-hidden="true">&rsaquo;&rsaquo;</span>
+          </span>
+        </button>
 
-        <article className="kpi-card">
-          <div className="kpi-label">
+        <button
+          type="button"
+          className="kpi-card is-interactive is-decal-hatch"
+          onClick={() => onNavigate("planning")}
+        >
+          <span className="kpi-label">
             <FlashText text="Crew Utilization" />
             <IconCpu size={16} style={{ color: "var(--color-signal-text)" }} />
-          </div>
-          <div className="kpi-value">
+          </span>
+          <span className="kpi-value">
             <FlashText text={run ? `${run.crew_utilization_pct}%` : "--"} />
-          </div>
-          <div className="kpi-foot">
+          </span>
+          <span className="kpi-foot">
             <FlashText
               text={`${counts.crews_total ?? 30} crews · ${counts.equipment_total ?? 15} units`}
               stepMs={28}
             />
-          </div>
-        </article>
+            <span className="kpi-action-hint" aria-hidden="true">&rsaquo;&rsaquo;</span>
+          </span>
+        </button>
 
-        <article className="kpi-card">
-          <div className="kpi-label">
+        <button
+          type="button"
+          className="kpi-card is-interactive is-decal-tie"
+          onClick={() => onNavigate("validation")}
+        >
+          <span className="kpi-label">
             <FlashText text="Safety" />
             <IconShield
               size={16}
               style={{ color: run?.validation_passed ? "var(--color-success)" : "var(--color-error)" }}
             />
-          </div>
-          <div className="kpi-value">
+          </span>
+          <span className="kpi-value">
             <FlashText text={safetyDisplay} />
-          </div>
-          <div className="kpi-foot">
+          </span>
+          <span className="kpi-foot">
             <FlashText
               text={
                 run?.validation_passed
@@ -1012,13 +1049,14 @@ export function OverviewPage({
               }
               stepMs={28}
             />
-          </div>
-        </article>
+            <span className="kpi-action-hint" aria-hidden="true">&rsaquo;&rsaquo;</span>
+          </span>
+        </button>
       </RevealSection>
 
       {/* Main Analytics Split (Golden Ratio 1.618fr : 1fr) */}
       <RevealSection as="div" className="grid-asymmetric">
-        <section className="card" aria-labelledby="dept-chart-heading">
+        <section className="card card-w6" aria-labelledby="dept-chart-heading">
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="dept-chart-heading">
@@ -1067,7 +1105,7 @@ export function OverviewPage({
           </div>
         </section>
 
-        <section className="card" aria-labelledby="pipeline-heading">
+        <section className="card card-w8 is-decal-ring" aria-labelledby="pipeline-heading">
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="pipeline-heading">
@@ -1118,7 +1156,7 @@ export function OverviewPage({
       </RevealSection>
 
       {/* High-Risk Maintenance Requests Table */}
-      <RevealSection as="section" className="card" aria-labelledby="high-risk-heading">
+      <RevealSection as="section" className="card card-w4 is-decal-truss" aria-labelledby="high-risk-heading">
         <div className="card-header">
           <div className="card-title-group">
             <h2 id="high-risk-heading">

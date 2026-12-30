@@ -141,6 +141,7 @@ export function BlockPlanningPage({
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
       <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
+          <span className="page-code-tag">RNX · PLAN-CP</span>
           <h1><FlashText text="Block Planning Workspace" /></h1>
           <p>
             <FlashText
@@ -175,7 +176,7 @@ export function BlockPlanningPage({
 
       {/* Solver Parameters Panel */}
       {showControls ? (
-        <section className="card" aria-label="Optimization solver parameters">
+        <section className="card card-w5" aria-label="Optimization solver parameters">
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "var(--space-4)" }}>
               <div className="field">
@@ -282,7 +283,7 @@ export function BlockPlanningPage({
       ) : null}
 
       {/* Main Tabbed Workspace */}
-      <div className="card">
+      <div className="card card-w4">
         <div className="tablist" role="tablist" aria-label="Block planning views">
           {[
             { id: "gantt", label: "Maintenance Gantt", icon: IconLayers },
@@ -535,7 +536,7 @@ export function BlockPlanningPage({
             </div>
 
             <div className="grid-2">
-              <section className="card" aria-label="Candidate shared possession groups">
+              <section className="card card-w1" aria-label="Candidate shared possession groups">
                 <div className="card-header">
                   <h3>Top Candidate Shared Groups</h3>
                 </div>
@@ -573,7 +574,7 @@ export function BlockPlanningPage({
                 </div>
               </section>
 
-              <section className="card" aria-label="Domain compatibility rule matrix">
+              <section className="card card-w6" aria-label="Domain compatibility rule matrix">
                 <div className="card-header">
                   <h3>Approved Compatibility Rule Matrix</h3>
                 </div>
@@ -622,7 +623,7 @@ export function BlockPlanningPage({
         {activeTab === "resources" ? (
           <div role="tabpanel" aria-labelledby="tab-resources" style={{ padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
             <div className="grid-2">
-              <section className="card">
+              <section className="card card-w2">
                 <div className="card-header">
                   <h3>Maintenance Crews ({resources?.crews?.length || 0})</h3>
                 </div>
@@ -666,7 +667,7 @@ export function BlockPlanningPage({
                 </div>
               </section>
 
-              <section className="card">
+              <section className="card card-w3">
                 <div className="card-header">
                   <h3>Specialized Equipment ({resources?.equipment?.length || 0})</h3>
                 </div>

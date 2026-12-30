@@ -11,7 +11,7 @@
   gap: var(--space-2);
   min-block-size: 38px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   border: 1px solid transparent;
   font-family: inherit;
   font-size: var(--font-size-sm);
@@ -19,6 +19,15 @@
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    transform 90ms var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -3px;
 }
 
 .btn:disabled {
@@ -39,35 +48,72 @@
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background-color: var(--color-primary);
+  background-image: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.04) 42%,
+    rgba(0, 0, 0, 0.16) 100%
+  );
   color: var(--color-on-primary);
   border-color: var(--color-primary-active);
-  box-shadow: var(--shadow-xs);
+  clip-path: var(--clip-btn);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.28);
+}
+
+.btn-primary.btn-sm {
+  clip-path: var(--clip-btn-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--color-primary-hover);
+  filter: brightness(1.04);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--color-primary-active);
+  background-color: var(--color-primary-active);
+  transform: translate3d(1px, 1.5px, 0);
+  box-shadow:
+    inset 1.5px 2px 4px rgba(0, 0, 0, 0.36),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .btn-secondary {
-  background: var(--color-surface-elevated);
+  background-color: var(--color-surface-elevated);
+  background-image:
+    linear-gradient(135deg, transparent 5.6px, var(--hud-edge-strong) 5.6px, var(--hud-edge-strong) 7.1px, transparent 7.1px),
+    linear-gradient(-45deg, transparent 5.6px, var(--hud-edge-strong) 5.6px, var(--hud-edge-strong) 7.1px, transparent 7.1px),
+    var(--surface-sheen);
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: top left, bottom right, 0 0;
+  background-size: 12px 12px, 12px 12px, 100% 100%;
   border-color: var(--color-border-strong);
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-xs);
+  clip-path: var(--clip-btn);
+  box-shadow:
+    inset 0 1px 0 var(--seam-highlight),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.btn-secondary.btn-sm {
+  clip-path: var(--clip-btn-sm);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-surface-interactive);
+  background-color: var(--color-surface-interactive);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translate3d(1px, 1.5px, 0);
+  box-shadow: var(--shadow-recessed);
 }
 
 .btn-ghost {
   background: transparent;
   color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -76,23 +122,41 @@
 }
 
 .btn-accent {
-  background: var(--color-accent);
+  background-color: var(--color-accent);
+  background-image: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    transparent 44%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
   color: var(--color-on-accent);
+  clip-path: var(--clip-btn);
 }
 
 .btn-accent:hover:not(:disabled) {
-  background: var(--color-accent-hover);
+  background-color: var(--color-accent-hover);
+}
+
+.btn-accent:active:not(:disabled) {
+  transform: translate3d(1px, 1.5px, 0);
+  box-shadow: inset 1.5px 2px 4px rgba(0, 0, 0, 0.30);
 }
 
 .btn-danger {
   background: var(--color-error-soft);
   border-color: var(--color-error);
   color: var(--color-error);
+  clip-path: var(--clip-btn);
 }
 
 .btn-danger:hover:not(:disabled) {
   background: var(--color-error);
   color: var(--color-text-inverse);
+}
+
+.btn-danger:active:not(:disabled) {
+  transform: translate3d(1px, 1.5px, 0);
+  box-shadow: inset 1.5px 2px 4px rgba(0, 0, 0, 0.32);
 }
 
 @media (pointer: coarse) {
@@ -104,30 +168,346 @@
   }
 }
 
-/* --- Cards / Panels (Local directional surface lighting + soft penumbra shadow) --- */
+/* --- Cards / Chamfered HUD Console Trays (Frames 1, 5 & 7 from reference sheet) --- */
 .card {
   position: relative;
   background-color: var(--color-surface);
-  background-image: var(--surface-sheen);
-  border: 1px solid var(--color-border);
-  border-top-color: var(--color-border-strong);
-  border-left-color: var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  background-image:
+    radial-gradient(
+      340px circle at var(--mx, 14%) var(--my, 8%),
+      var(--pointer-spot-color),
+      transparent 65%
+    ),
+    var(--surface-grain),
+    var(--surface-sheen);
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--clip-card);
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   overflow: hidden;
+  transition: filter var(--duration-fast) var(--ease-standard);
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shared overlay canvas for all 8 distinct HUD wrapper borders (media_1798598460068_3429212d.jpg) */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background-repeat: no-repeat;
+}
+
+/* W1 (Row 1, Col 1): Stepped bracket hull with lower-left & mid-right vertical accent rails */
+.card-w1 {
+  clip-path: var(--clip-w1);
+}
+.card-w1::after {
+  background-image:
+    linear-gradient(135deg, transparent 14.1px, var(--hud-tab) 14.1px, var(--hud-tab) 16.4px, transparent 16.4px),
+    linear-gradient(-135deg, transparent 8.5px, var(--hud-edge) 8.5px, var(--hud-edge) 10.2px, transparent 10.2px),
+    linear-gradient(-45deg, transparent 8.5px, var(--hud-edge-strong) 8.5px, var(--hud-edge-strong) 10.2px, transparent 10.2px),
+    linear-gradient(45deg, transparent 7.1px, var(--hud-tab) 7.1px, var(--hud-tab) 8.8px, transparent 8.8px),
+    /* Vertical bright side bracket ticks */
+    linear-gradient(var(--hud-tab), var(--hud-tab)),
+    linear-gradient(var(--hud-tab), var(--hud-tab)),
+    /* Outer straight edges */
+    linear-gradient(to right, var(--hud-edge-strong) 0, var(--hud-edge-strong) 100%),
+    linear-gradient(to right, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-edge-strong) 0, var(--hud-edge-strong) 100%),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%);
+  background-position:
+    top left, top right, bottom right, bottom left,
+    0 calc(100% - 28px), calc(100% - 3px) 50%,
+    top left, bottom left, top left, top right;
+  background-size:
+    26px 26px, 18px 18px, 18px 18px, 16px 16px,
+    3px 68px, 3px 56px,
+    100% 1.5px, 100% 1.5px, 1.5px 100%, 1.5px 100%;
+}
+
+/* W2 (Row 1, Col 2): Symmetric armored octagon with 4 thick wrap-around corner brackets */
+.card-w2 {
+  clip-path: var(--clip-w2);
+}
+.card-w2 > .card-header {
+  padding-inline: var(--space-6);
+}
+.card-w2::after {
+  background-image:
+    linear-gradient(135deg, transparent 12.7px, var(--hud-tab) 12.7px, var(--hud-tab) 15.6px, transparent 15.6px),
+    linear-gradient(-135deg, transparent 12.7px, var(--hud-tab) 12.7px, var(--hud-tab) 15.6px, transparent 15.6px),
+    linear-gradient(-45deg, transparent 12.7px, var(--hud-tab) 12.7px, var(--hud-tab) 15.6px, transparent 15.6px),
+    linear-gradient(45deg, transparent 12.7px, var(--hud-tab) 12.7px, var(--hud-tab) 15.6px, transparent 15.6px),
+    /* Outer edges with bold corner shoulder bars */
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 54px, var(--hud-edge) 54px, var(--hud-edge) calc(100% - 54px), var(--hud-tab) calc(100% - 54px)),
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 54px, var(--hud-edge) 54px, var(--hud-edge) calc(100% - 54px), var(--hud-tab) calc(100% - 54px)),
+    linear-gradient(to bottom, var(--hud-tab) 0, var(--hud-tab) 48px, var(--hud-edge) 48px, var(--hud-edge) calc(100% - 48px), var(--hud-tab) calc(100% - 48px)),
+    linear-gradient(to bottom, var(--hud-tab) 0, var(--hud-tab) 48px, var(--hud-edge) 48px, var(--hud-edge) calc(100% - 48px), var(--hud-tab) calc(100% - 48px));
+  background-position:
+    top left, top right, bottom right, bottom left,
+    top left, bottom left, top left, top right;
+  background-size:
+    26px 26px, 26px 26px, 26px 26px, 26px 26px,
+    100% 2.5px, 100% 2.5px, 2.5px 100%, 2.5px 100%;
+}
+
+/* W3 (Row 1, Col 3): Heavy opposite diagonal cuts (24px TL/BR) + bright edge wedges */
+.card-w3 {
+  clip-path: var(--clip-w3);
+}
+.card-w3 > .card-header {
+  padding-inline-start: 28px;
+}
+.card-w3::after {
+  background-image:
+    linear-gradient(135deg, transparent 17px, var(--hud-tab) 17px, var(--hud-tab) 20.5px, transparent 20.5px),
+    linear-gradient(-45deg, transparent 17px, var(--hud-tab) 17px, var(--hud-tab) 20.5px, transparent 20.5px),
+    linear-gradient(-135deg, transparent 5.6px, var(--hud-edge) 5.6px, var(--hud-edge) 7.4px, transparent 7.4px),
+    linear-gradient(45deg, transparent 5.6px, var(--hud-edge) 5.6px, var(--hud-edge) 7.4px, transparent 7.4px),
+    /* Top-right wedge cap & bottom-left thick bar */
+    linear-gradient(to right, var(--hud-edge) 0, var(--hud-edge) calc(100% - 88px), var(--hud-tab) calc(100% - 88px)),
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 96px, var(--hud-edge) 96px),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-tab) 0, var(--hud-tab) 46px, var(--hud-edge) 46px);
+  background-position:
+    top left, bottom right, top right, bottom left,
+    top left, bottom left, top left, top right;
+  background-size:
+    32px 32px, 32px 32px, 14px 14px, 14px 14px,
+    100% 3px, 100% 3px, 1.5px 100%, 2.5px 100%;
+}
+
+/* W4 (Row 1, Col 4): Top-centered recessed rail slot + dual bright notch highlights */
+.card-w4 {
+  clip-path: var(--clip-w4);
+}
+.card-w4 > .card-header {
+  padding-block-start: calc(var(--space-4) + 7px);
+}
+.card-w4::after {
+  background-image:
+    linear-gradient(135deg, transparent 7.1px, var(--hud-edge-strong) 7.1px, var(--hud-edge-strong) 8.8px, transparent 8.8px),
+    linear-gradient(-135deg, transparent 7.1px, var(--hud-edge-strong) 7.1px, var(--hud-edge-strong) 8.8px, transparent 8.8px),
+    linear-gradient(-45deg, transparent 9.9px, var(--hud-tab) 9.9px, var(--hud-tab) 11.8px, transparent 11.8px),
+    linear-gradient(45deg, transparent 9.9px, var(--hud-edge) 9.9px, var(--hud-edge) 11.8px, transparent 11.8px),
+    /* Top recessed bright rail bar */
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 62%, var(--hud-tab-accent) 62%, var(--hud-tab-accent) 100%),
+    /* Right lower side accent strip */
+    linear-gradient(var(--hud-tab), var(--hud-tab)),
+    /* Outer edges */
+    linear-gradient(to right, var(--hud-edge-strong) 0, var(--hud-edge-strong) 100%),
+    linear-gradient(to right, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%);
+  background-position:
+    top left, top right, bottom right, bottom left,
+    center 7px,
+    calc(100% - 3px) calc(100% - 26px),
+    top left, bottom left, top left, top right;
+  background-size:
+    16px 16px, 16px 16px, 20px 20px, 20px 20px,
+    calc(56% - 20px) 3.5px,
+    3px 52px,
+    100% 1.5px, 100% 1.5px, 1.5px 100%, 1.5px 100%;
+}
+
+/* W5 (Row 2, Col 1): Slanted bottom-right caution-hatch ledge + twin stepped rail */
+.card-w5 {
+  clip-path: var(--clip-w5);
+}
+.card-w5 > .card-body:last-child,
+.card-w5 > .card-body-flush:last-child {
+  padding-block-end: calc(var(--space-5) + 14px);
+}
+.card-w5::after {
+  background-image:
+    linear-gradient(135deg, transparent 11.3px, var(--hud-tab) 11.3px, var(--hud-tab) 13.6px, transparent 13.6px),
+    linear-gradient(-135deg, transparent 7.1px, var(--hud-edge) 7.1px, var(--hud-edge) 8.8px, transparent 8.8px),
+    linear-gradient(-45deg, transparent 9.9px, var(--hud-edge-strong) 9.9px, var(--hud-edge-strong) 11.8px, transparent 11.8px),
+    linear-gradient(45deg, transparent 7.1px, var(--hud-edge-strong) 7.1px, var(--hud-edge-strong) 8.8px, transparent 8.8px),
+    /* Bold bottom-right caution hatch wedge */
+    var(--decal-hazard),
+    /* Stepped bottom rail highlight line */
+    linear-gradient(to right, var(--hud-edge-strong) 0, var(--hud-edge-strong) calc(100% - 150px), var(--hud-tab-accent) calc(100% - 150px)),
+    /* Top & side crisp edges */
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 68px, var(--hud-edge) 68px, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-tab) 0, var(--hud-tab) 52px, var(--hud-edge) 52px, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) calc(100% - 62px), var(--hud-tab) calc(100% - 62px));
+  background-position:
+    top left, top right, bottom right, 0 calc(100% - 8px),
+    calc(100% - 22px) calc(100% - 2px),
+    0 calc(100% - 8px),
+    top left, top left, top right;
+  background-size:
+    22px 22px, 16px 16px, 20px 20px, 16px 16px,
+    114px 8px,
+    calc(100% - 22px) 1.5px,
+    100% 2px, 1.5px 100%, 2px 100%;
+}
+
+/* W6 (Row 2, Col 2): Symmetric side-pillar HUD frame with wide centered top & bottom caps */
+.card-w6 {
+  clip-path: var(--clip-w6);
+}
+.card-w6::after {
+  background-image:
+    linear-gradient(135deg, transparent 9.9px, var(--hud-edge-strong) 9.9px, var(--hud-edge-strong) 11.6px, transparent 11.6px),
+    linear-gradient(-135deg, transparent 9.9px, var(--hud-edge-strong) 9.9px, var(--hud-edge-strong) 11.6px, transparent 11.6px),
+    linear-gradient(-45deg, transparent 9.9px, var(--hud-edge-strong) 9.9px, var(--hud-edge-strong) 11.6px, transparent 11.6px),
+    linear-gradient(45deg, transparent 9.9px, var(--hud-edge-strong) 9.9px, var(--hud-edge-strong) 11.6px, transparent 11.6px),
+    /* Wide centered top & bottom bright bar caps */
+    linear-gradient(to right, var(--hud-tab), var(--hud-tab)),
+    linear-gradient(to right, var(--hud-tab), var(--hud-tab)),
+    /* Side recessed pillar inner accent lines */
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%),
+    /* Outer thin borders */
+    linear-gradient(to right, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to right, var(--hud-edge) 0, var(--hud-edge) 100%);
+  background-position:
+    top left, top right, bottom right, bottom left,
+    center 0, center 100%,
+    5px center, calc(100% - 5px) center,
+    top left, bottom left;
+  background-size:
+    20px 20px, 20px 20px, 20px 20px, 20px 20px,
+    46% 3.5px, 46% 3.5px,
+    1.5px 30%, 1.5px 30%,
+    100% 1.5px, 100% 1.5px;
+}
+
+/* W7 (Row 2, Col 3): Dual micro-square registration pip frame (TL + BR) */
+.card-w7 {
+  clip-path: var(--clip-w7);
+}
+.card-w7::after {
+  background-image:
+    linear-gradient(135deg, transparent 11.3px, var(--hud-tab) 11.3px, var(--hud-tab) 13.4px, transparent 13.4px),
+    linear-gradient(-135deg, transparent 5.6px, var(--hud-edge) 5.6px, var(--hud-edge) 7.2px, transparent 7.2px),
+    linear-gradient(-45deg, transparent 11.3px, var(--hud-tab) 11.3px, var(--hud-tab) 13.4px, transparent 13.4px),
+    linear-gradient(45deg, transparent 5.6px, var(--hud-edge) 5.6px, var(--hud-edge) 7.2px, transparent 7.2px),
+    /* Dual corner micro-squares at BOTH TL and BR */
+    linear-gradient(var(--hud-tab), var(--hud-tab)),
+    linear-gradient(var(--hud-tab-accent), var(--hud-tab-accent)),
+    linear-gradient(var(--hud-tab), var(--hud-tab)),
+    linear-gradient(var(--hud-tab-accent), var(--hud-tab-accent)),
+    /* Outer straight edges */
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 58px, var(--hud-edge) 58px),
+    linear-gradient(to left, var(--hud-tab) 0, var(--hud-tab) 58px, var(--hud-edge) 58px),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%),
+    linear-gradient(to top, var(--hud-edge) 0, var(--hud-edge) 100%);
+  background-position:
+    top left, top right, bottom right, bottom left,
+    18px 4px, 26px 4px, calc(100% - 20px) calc(100% - 5px), calc(100% - 28px) calc(100% - 5px),
+    top left, bottom left, top left, top right;
+  background-size:
+    22px 22px, 14px 14px, 22px 22px, 14px 14px,
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    100% 1.5px, 100% 1.5px, 1.5px 100%, 1.5px 100%;
+}
+
+/* W8 (Row 2, Col 4): Raised top-left folder tab + bottom-right diagonal hatch strip */
+.card-w8 {
+  clip-path: var(--clip-w8);
+}
+.card-w8 > .card-header {
+  padding-block-start: calc(var(--space-4) + 10px);
+}
+.card-w8::after {
+  background-image:
+    /* Top-left folder tab highlight cap */
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 82%, var(--hud-tab-accent) 82%),
+    /* Right stepped shoulder horizontal rule */
+    linear-gradient(to right, var(--hud-edge-strong) 0, var(--hud-edge-strong) 100%),
+    /* Bottom-right hatch strip */
+    var(--decal-hazard),
+    /* Bottom-right bright bar cap */
+    linear-gradient(to right, var(--hud-edge) 0, var(--hud-edge) calc(100% - 92px), var(--hud-tab) calc(100% - 92px)),
+    /* Diagonal cuts */
+    linear-gradient(-45deg, transparent 11.3px, var(--hud-tab) 11.3px, var(--hud-tab) 13.4px, transparent 13.4px),
+    linear-gradient(45deg, transparent 9.9px, var(--hud-edge) 9.9px, var(--hud-edge) 11.8px, transparent 11.8px),
+    /* Left & right vertical edges */
+    linear-gradient(to bottom, var(--hud-tab) 0, var(--hud-tab) 44px, var(--hud-edge) 44px),
+    linear-gradient(to bottom, var(--hud-edge) 0, var(--hud-edge) 100%);
+  background-position:
+    0 0,
+    calc(29% + 12px) 10px,
+    calc(100% - 96px) calc(100% - 1px),
+    0 100%,
+    bottom right, bottom left,
+    top left, top right;
+  background-size:
+    29% 4px,
+    calc(71% - 24px) 1.5px,
+    72px 5px,
+    100% 2.5px,
+    22px 22px, 20px 20px,
+    2px 100%, 1.5px 100%;
+}
+
+.card:hover::after,
+.card:focus-within::after {
+  box-shadow: inset 0 0 0 1px rgba(254, 112, 75, 0.28);
+}
+
+/* Optional subtle bearing dot-ring watermark for key operational cards */
+.card.is-decal-ring::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -14px;
+  inset-inline-end: 18px;
+  inline-size: 96px;
+  block-size: 96px;
+  background: var(--decal-dot-ring) no-repeat center / contain;
+  opacity: calc(var(--decal-opacity) * 0.7);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card.is-decal-truss::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 180px;
+  block-size: 30px;
+  background: var(--decal-truss) no-repeat right top / contain;
+  opacity: calc(var(--decal-opacity) * 0.65);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .card-header {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-block-end: 1px solid var(--color-border-subtle);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: inset 0 -1px 0 var(--seam-highlight);
+}
+
+/* Crisp mini caution hatch bar at the top-left of card headers */
+.card-header::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 72px;
+  block-size: 3px;
+  background-image: var(--decal-hazard);
+  pointer-events: none;
 }
 
 .card-title-group {
@@ -152,27 +532,172 @@
   min-inline-size: 0;
 }
 
-/* --- KPI Grid --- */
+/* --- KPI Grid (Unclipped 142deg polygon drop shadows via parent filter) --- */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
+  filter: var(--shadow-clip-sm);
 }
 
 .kpi-card {
   position: relative;
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+  color: inherit;
   background-color: var(--color-surface);
-  background-image: var(--surface-sheen);
-  border: 1px solid var(--color-border);
-  border-top-color: var(--color-border-strong);
-  border-left-color: var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  background-image:
+    radial-gradient(
+      240px circle at var(--mx, 14%) var(--my, 10%),
+      var(--pointer-spot-color),
+      transparent 68%
+    ),
+    var(--surface-grain),
+    var(--surface-sheen);
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--clip-kpi);
   padding: var(--space-4) var(--space-5);
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   overflow: hidden;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+  line-height: var(--line-height-base);
+}
+
+.kpi-card:focus-visible {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: -4px;
+}
+
+.kpi-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kpi-card.is-interactive {
+  cursor: pointer;
+}
+
+.kpi-card.is-interactive:hover {
+  transform: translate3d(-1px, -2px, 0);
+  background-color: var(--color-surface-elevated);
+}
+
+.kpi-card.is-interactive:active {
+  transform: translate3d(1px, 1.5px, 0);
+}
+
+/* Frame 3 exact 45deg chamfered border + bright corner wrap tabs + caution hazard rail */
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: no-repeat;
+  background-image:
+    /* 18px TL & BR diagonal chamfer strokes + 8px TR & BL strokes */
+    linear-gradient(135deg, transparent 12.7px, var(--hud-tab) 12.7px, var(--hud-tab) 15px, transparent 15px),
+    linear-gradient(-45deg, transparent 12.7px, var(--hud-tab) 12.7px, var(--hud-tab) 15px, transparent 15px),
+    linear-gradient(-135deg, transparent 5.6px, var(--hud-edge) 5.6px, var(--hud-edge) 7.2px, transparent 7.2px),
+    linear-gradient(45deg, transparent 5.6px, var(--hud-edge) 5.6px, var(--hud-edge) 7.2px, transparent 7.2px),
+    /* Top-edge hazard rail strip */
+    var(--decal-hazard),
+    /* Outer straight edges */
+    linear-gradient(to right, var(--hud-tab) 0, var(--hud-tab) 46px, var(--hud-edge) 46px, var(--hud-edge) 100%),
+    linear-gradient(to left, var(--hud-tab) 0, var(--hud-tab) 46px, var(--hud-edge) 46px, var(--hud-edge) 100%),
+    linear-gradient(to bottom, var(--hud-tab) 0, var(--hud-tab) 40px, var(--hud-edge) 40px, var(--hud-edge) 100%),
+    linear-gradient(to top, var(--hud-tab) 0, var(--hud-tab) 36px, var(--hud-edge) 36px, var(--hud-edge) 100%);
+  background-position:
+    top left,
+    bottom right,
+    top right,
+    bottom left,
+    24px 0,
+    top left,
+    bottom left,
+    top left,
+    top right;
+  background-size:
+    26px 26px,
+    26px 26px,
+    14px 14px,
+    14px 14px,
+    60px 4px,
+    100% 1.5px,
+    100% 1.5px,
+    1.5px 100%,
+    1.5px 100%;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.kpi-card.is-interactive:hover::before,
+.kpi-card.is-interactive:focus-visible::before {
+  --hud-tab: var(--color-primary);
+}
+
+/* Unique industrial stencil shape watermark per KPI card */
+.kpi-card::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-end: 6px;
+  inline-size: 68px;
+  block-size: 68px;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: contain;
+  opacity: var(--decal-opacity);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+
+.kpi-card.is-decal-hex::after {
+  background-image: var(--decal-hex-cluster);
+}
+
+.kpi-card.is-decal-truss::after {
+  inline-size: 112px;
+  block-size: 26px;
+  inset-block-end: 10px;
+  background-image: var(--decal-truss);
+}
+
+.kpi-card.is-decal-hatch::after {
+  background-image: var(--decal-hatch);
+}
+
+.kpi-card.is-decal-tie::after {
+  background-image: var(--decal-tie);
+}
+
+.kpi-card.is-interactive:hover::after,
+.kpi-card.is-interactive:focus-visible::after {
+  opacity: calc(var(--decal-opacity) * 1.9);
+  transform: scale(1.06);
+}
+
+.kpi-action-hint {
+  margin-inline-start: auto;
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--color-primary);
+  opacity: 0.72;
+  transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
+}
+
+.kpi-card.is-interactive:hover .kpi-action-hint,
+.kpi-card.is-interactive:focus-visible .kpi-action-hint {
+  opacity: 1;
+  transform: translateX(3px);
 }
 
 /* --- Ribbed Architectural Hero Console + Train Banner --- */
@@ -210,12 +735,9 @@
   z-index: 0;
   background-color: var(--color-surface);
   background-image:
+    var(--surface-grain),
     var(--surface-sheen),
-    repeating-linear-gradient(to right,
-      transparent,
-      transparent 16px,
-      rgba(10, 12, 10, 0.12) 16px,
-      rgba(10, 12, 10, 0.12) 19px);
+    var(--ribbed-surface);
   border: 1.5px solid var(--color-border);
   border-top-color: var(--color-border-strong);
   border-left-color: var(--color-border-strong);
@@ -539,19 +1061,18 @@
   align-items: stretch;
   background-color: var(--color-surface);
   background-image:
+    var(--surface-grain),
     var(--surface-sheen),
-    repeating-linear-gradient(to right,
-      transparent,
-      transparent 16px,
-      rgba(10, 12, 10, 0.12) 16px,
-      rgba(10, 12, 10, 0.12) 19px);
+    var(--ribbed-surface);
   margin-inline: calc(var(--space-6) * -1);
   margin-block-end: calc(var(--space-6) * -1);
   padding: var(--space-5) var(--space-6) var(--space-6);
   border: 1.5px solid var(--color-border);
   border-left-color: var(--color-border-strong);
   border-top-color: transparent;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border-radius: 0;
+  clip-path: var(--clip-card);
+  box-shadow: var(--shadow-lg);
   will-change: transform;
 }
 
@@ -608,7 +1129,7 @@
   font-size: var(--font-size-display);
   font-weight: var(--font-weight-bold);
   line-height: 0.96;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.01em;
   color: var(--color-text-primary);
 }
 
@@ -709,43 +1230,175 @@
   color: #161a17;
 }
 
-/* Right Column: Stacked Telemetry Plates ("34" / "95" inspired) */
+/* Right Column: Stacked Chamfered Armor Telemetry Plates (Frame 2 from reference sheet) */
 .hero-plates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   align-items: stretch;
+  filter: var(--shadow-clip-md);
 }
 
 .telemetry-plate {
   position: relative;
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-plate);
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+  border-radius: 0;
+  clip-path: var(--clip-plate);
+  padding: var(--space-5) var(--space-4) var(--space-5);
+  box-shadow:
+    inset 0 12px 18px -10px rgba(8, 12, 8, 0.54),
+    inset 10px 0 16px -8px rgba(8, 12, 8, 0.44);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-4);
-  min-block-size: 186px;
-  border: 1.5px solid rgba(28, 30, 28, 0.36);
+  min-block-size: 196px;
+  border: 0;
   overflow: hidden;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    filter var(--duration-fast) var(--ease-standard);
+}
+
+.telemetry-plate:focus-visible {
+  outline: 2.5px solid #1e201e;
+  outline-offset: -4px;
+}
+
+.telemetry-plate.is-interactive {
+  cursor: pointer;
+}
+
+.telemetry-plate.is-interactive:hover {
+  transform: translate3d(-1px, -2px, 0);
+  filter: brightness(1.03);
+}
+
+.telemetry-plate.is-interactive:active {
+  transform: translate3d(1px, 1.5px, 0);
+}
+
+.telemetry-plate > * {
+  position: relative;
+  z-index: 1;
+}
+
+.telemetry-hazard-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  background-image: var(--decal-hazard-dark);
+  border-radius: 1px;
+  opacity: 0.72;
+}
+
+.telemetry-plate-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-block-start: 4px;
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.telemetry-plate.is-interactive:hover .telemetry-plate-cta,
+.telemetry-plate.is-interactive:focus-visible .telemetry-plate-cta {
+  transform: translateX(3px);
+}
+
+/* Subtle architectural interlocking schematic etching inspired by Orion N5 module plates */
+.telemetry-plate::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -14px;
+  inline-size: 148px;
+  block-size: 120px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120' fill='none' stroke='%231e201e' stroke-opacity='0.18' stroke-width='1.2'%3E%3Cpolygon points='58,10 86,26 86,58 58,74 30,58 30,26'/%3E%3Cpolygon points='108,34 136,50 136,82 108,98 80,82 80,50'/%3E%3Cline x1='86' y1='42' x2='108' y2='54'/%3E%3Ccircle cx='58' cy='42' r='6'/%3E%3Ccircle cx='108' cy='66' r='3' fill='%231e201e' fill-opacity='0.16'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Physical lower clamped mounting rod + symmetric 4-corner armor brackets (Frame 2) */
+.telemetry-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: no-repeat;
+  background-image:
+    /* 4 symmetric 14px chamfer brackets */
+    linear-gradient(135deg, transparent 9.9px, #1e201e 9.9px, #1e201e 12.6px, transparent 12.6px),
+    linear-gradient(-135deg, transparent 9.9px, #1e201e 9.9px, #1e201e 12.6px, transparent 12.6px),
+    linear-gradient(-45deg, transparent 9.9px, #1e201e 9.9px, #1e201e 12.6px, transparent 12.6px),
+    linear-gradient(45deg, transparent 9.9px, #1e201e 9.9px, #1e201e 12.6px, transparent 12.6px),
+    /* Outer thin perimeter edges */
+    linear-gradient(to right, #1e201e 0, #1e201e 38px, rgba(30, 32, 30, 0.45) 38px, rgba(30, 32, 30, 0.45) calc(100% - 38px), #1e201e calc(100% - 38px)),
+    linear-gradient(to right, #1e201e 0, #1e201e 38px, rgba(30, 32, 30, 0.45) 38px, rgba(30, 32, 30, 0.45) calc(100% - 38px), #1e201e calc(100% - 38px)),
+    linear-gradient(to bottom, #1e201e 0, #1e201e 38px, rgba(30, 32, 30, 0.45) 38px, rgba(30, 32, 30, 0.45) calc(100% - 38px), #1e201e calc(100% - 38px)),
+    linear-gradient(to bottom, #1e201e 0, #1e201e 38px, rgba(30, 32, 30, 0.45) 38px, rgba(30, 32, 30, 0.45) calc(100% - 38px), #1e201e calc(100% - 38px)),
+    /* Clamped lower horizontal rod accent */
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.36), rgba(24, 28, 24, 0.34));
+  background-position:
+    top left,
+    top right,
+    bottom right,
+    bottom left,
+    top left,
+    bottom left,
+    top left,
+    top right,
+    18px calc(100% - 7px);
+  background-size:
+    20px 20px,
+    20px 20px,
+    20px 20px,
+    20px 20px,
+    100% 2px,
+    100% 2px,
+    2px 100%,
+    2px 100%,
+    calc(100% - 36px) 3px;
 }
 
 .telemetry-plate.is-celadon {
   background-color: var(--color-plate-celadon-bg);
-  background-image: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(255, 255, 255, 0.08) 38%,
-      rgba(24, 30, 24, 0.14) 100%);
+  background-image:
+    var(--surface-grain),
+    linear-gradient(
+      142deg,
+      rgba(255, 255, 250, 0.36) 0%,
+      rgba(255, 255, 250, 0.08) 32%,
+      rgba(24, 30, 24, 0.08) 54%,
+      rgba(24, 30, 24, 0.16) 56%,
+      rgba(255, 255, 250, 0.06) 72%,
+      rgba(20, 26, 20, 0.22) 100%
+    );
   color: var(--color-plate-celadon-fg);
 }
 
 .telemetry-plate.is-orange {
   background-color: var(--color-plate-orange-bg);
-  background-image: linear-gradient(135deg,
-      rgba(255, 238, 224, 0.30) 0%,
-      rgba(255, 238, 224, 0.06) 38%,
-      rgba(42, 16, 8, 0.18) 100%);
+  background-image:
+    var(--surface-grain),
+    linear-gradient(
+      142deg,
+      rgba(255, 242, 226, 0.32) 0%,
+      rgba(255, 242, 226, 0.06) 32%,
+      rgba(42, 14, 6, 0.08) 54%,
+      rgba(42, 14, 6, 0.18) 56%,
+      rgba(255, 242, 226, 0.05) 72%,
+      rgba(38, 12, 6, 0.24) 100%
+    );
   color: var(--color-plate-orange-fg);
 }
 
@@ -830,6 +1483,28 @@
   color: var(--color-text-muted);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card.is-interactive,
+  .kpi-card.is-interactive::after,
+  .kpi-action-hint,
+  .telemetry-plate.is-interactive,
+  .telemetry-plate-cta,
+  .trace-item,
+  .btn {
+    transition: none;
+  }
+
+  .kpi-card.is-interactive:hover,
+  .kpi-card.is-interactive:active,
+  .kpi-card.is-interactive:hover::after,
+  .kpi-card.is-interactive:focus-visible::after,
+  .telemetry-plate.is-interactive:hover,
+  .telemetry-plate.is-interactive:active,
+  .trace-item:hover {
+    transform: none;
+  }
+}
+
 .kpi-value {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-semibold);
@@ -859,17 +1534,19 @@
   }
 }
 
-/* --- Layout Grids --- */
+/* --- Layout Grids (apply unclipped 142deg polygon drop shadows to chamfered cards) --- */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
+  filter: var(--shadow-clip-md);
 }
 
 .grid-asymmetric {
   display: grid;
   grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
   gap: var(--space-5);
+  filter: var(--shadow-clip-md);
 }
 
 .grid-map {
@@ -902,7 +1579,8 @@
   align-items: center;
   gap: 5px;
   padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
+  clip-path: var(--clip-badge);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   line-height: 1.4;
@@ -1158,8 +1836,15 @@ input[type="range"] {
   border-block-end: 0;
 }
 
+.data-table tbody tr {
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
 .data-table tbody tr:hover {
   background: var(--color-surface-interactive);
+  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .data-table tbody tr.is-clickable {
@@ -1266,8 +1951,10 @@ input[type="range"] {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-5);
-  border-block-end: 1px solid var(--color-border-subtle);
-  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  background-image: var(--surface-grain), var(--surface-sheen);
+  box-shadow: inset 0 -1px 0 var(--seam-highlight);
 }
 
 .toolbar-group {
@@ -1348,13 +2035,19 @@ input[type="range"] {
 }
 
 /* --- Dialog internal layout --- */
+/* --- Tactile Machined Surface Depth on Secondary Tables & Dialogs --- */
+.card .table-wrapper {
+  box-shadow: inset 0 4px 10px -8px rgba(2, 4, 2, 0.38);
+}
+
 .dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-block-end: 1px solid var(--color-border-subtle);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: inset 0 -1px 0 var(--seam-highlight);
 }
 
 .dialog-body {
@@ -1536,7 +2229,7 @@ input[type="range"] {
   border-block-end: 3px solid var(--color-text-primary);
 }
 
-/* --- Agent Trace Steps --- */
+/* --- Agent Trace Steps (Chamfered mini HUD cards) --- */
 .trace-list {
   list-style: none;
   padding: 0;
@@ -1544,6 +2237,7 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  filter: var(--shadow-clip-sm);
 }
 
 .trace-item {
@@ -1551,14 +2245,29 @@ input[type="range"] {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: start;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border-subtle);
-  border-top-color: var(--color-border);
-  border-left-color: var(--color-border);
-  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-strong);
+  border-left-color: var(--color-border-strong);
+  border-radius: 0;
+  clip-path: var(--clip-trace);
   background-color: var(--color-bg-subtle);
-  background-image: var(--surface-sheen);
-  box-shadow: var(--shadow-sm);
+  background-image:
+    linear-gradient(135deg, transparent 7.1px, var(--hud-edge-strong) 7.1px, var(--hud-edge-strong) 8.6px, transparent 8.6px),
+    linear-gradient(-45deg, transparent 7.1px, var(--hud-edge-strong) 7.1px, var(--hud-edge-strong) 8.6px, transparent 8.6px),
+    var(--surface-grain),
+    var(--surface-sheen);
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  background-position: top left, bottom right, 0 0, 0 0;
+  background-size: 16px 16px, 16px 16px, auto, 100% 100%;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.trace-item:hover {
+  transform: translate3d(-1px, -1px, 0);
+  background-color: var(--color-surface-elevated);
 }
 
 .trace-index {
@@ -1610,20 +2319,16 @@ input[type="range"] {
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-grid {
   background-color: var(--color-surface);
   background-image:
+    var(--surface-grain),
     var(--surface-sheen),
-    repeating-linear-gradient(to right,
-      transparent,
-      transparent 16px,
-      rgba(40, 40, 40, 0.08) 16px,
-      rgba(40, 40, 40, 0.08) 19px);
+    var(--ribbed-surface);
   border: 1.5px solid var(--raw-text-primary-light);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .card,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .kpi-card {
   background-color: var(--color-surface);
-  background-image: var(--surface-sheen);
-  border: 1.5px solid var(--raw-text-primary-light);
+  border: 0;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-grid {
@@ -1631,30 +2336,50 @@ input[type="range"] {
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates {
-  gap: 0;
-  border: 1.5px solid var(--raw-text-primary-light);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-plate);
+  gap: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  filter: var(--shadow-clip-md);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate {
   border: 0;
   border-radius: 0;
-  box-shadow: none;
+  clip-path: var(--clip-plate);
+  box-shadow:
+    inset 0 10px 16px -10px rgba(28, 34, 30, 0.28),
+    inset 8px 0 14px -8px rgba(28, 34, 30, 0.20);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate.is-celadon {
   order: 2;
   background-color: var(--raw-bg-light);
-  background-image: none;
-  border-inline-start: 1.5px solid var(--raw-text-primary-light);
+  background-image:
+    var(--surface-grain),
+    linear-gradient(
+      142deg,
+      rgba(255, 255, 250, 0.34) 0%,
+      rgba(255, 255, 250, 0.06) 36%,
+      rgba(28, 34, 30, 0.08) 56%,
+      rgba(28, 34, 30, 0.14) 100%
+    );
+  border-inline-start: 0;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-plates .telemetry-plate.is-orange {
   order: 1;
   background-color: var(--raw-accent-light);
-  background-image: none;
+  background-image:
+    var(--surface-grain),
+    linear-gradient(
+      142deg,
+      rgba(255, 244, 232, 0.32) 0%,
+      rgba(255, 244, 232, 0.04) 36%,
+      rgba(42, 14, 6, 0.10) 56%,
+      rgba(42, 14, 6, 0.20) 100%
+    );
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .btn-secondary {
@@ -1680,20 +2405,16 @@ input[type="range"] {
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-grid {
     background-color: var(--color-surface);
     background-image:
+      var(--surface-grain),
       var(--surface-sheen),
-      repeating-linear-gradient(to right,
-        transparent,
-        transparent 16px,
-        rgba(40, 40, 40, 0.08) 16px,
-        rgba(40, 40, 40, 0.08) 19px);
+      var(--ribbed-surface);
     border: 1.5px solid var(--raw-text-primary-light);
   }
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .card,
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .kpi-card {
     background-color: var(--color-surface);
-    background-image: var(--surface-sheen);
-    border: 1.5px solid var(--raw-text-primary-light);
+    border: 0;
   }
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-grid {
@@ -1701,29 +2422,49 @@ input[type="range"] {
   }
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates {
-    gap: 0;
-    border: 1.5px solid var(--raw-text-primary-light);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    box-shadow: var(--shadow-plate);
+    gap: var(--space-3);
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    box-shadow: none;
+    filter: var(--shadow-clip-md);
   }
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates .telemetry-plate {
     border: 0;
     border-radius: 0;
-    box-shadow: none;
+    clip-path: var(--clip-plate);
+    box-shadow:
+      inset 0 10px 16px -10px rgba(28, 34, 30, 0.28),
+      inset 8px 0 14px -8px rgba(28, 34, 30, 0.20);
   }
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates .telemetry-plate.is-celadon {
     order: 2;
     background-color: var(--raw-bg-light);
-    background-image: none;
-    border-inline-start: 1.5px solid var(--raw-text-primary-light);
+    background-image:
+      var(--surface-grain),
+      linear-gradient(
+        142deg,
+        rgba(255, 255, 250, 0.34) 0%,
+        rgba(255, 255, 250, 0.06) 36%,
+        rgba(28, 34, 30, 0.08) 56%,
+        rgba(28, 34, 30, 0.14) 100%
+      );
+    border-inline-start: 0;
   }
 
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) .hero-plates .telemetry-plate.is-orange {
     order: 1;
     background-color: var(--raw-accent-light);
-    background-image: none;
+    background-image:
+      var(--surface-grain),
+      linear-gradient(
+        142deg,
+        rgba(255, 244, 232, 0.32) 0%,
+        rgba(255, 244, 232, 0.04) 36%,
+        rgba(42, 14, 6, 0.10) 56%,
+        rgba(42, 14, 6, 0.20) 100%
+      );
   }
 }

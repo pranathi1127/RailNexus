@@ -126,6 +126,7 @@ export function ValidationPage({
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
       <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
+          <span className="page-code-tag">RNX · VAL-07</span>
           <h1><FlashText text="Validation, Benchmarks & Approval" /></h1>
           <p>
             <FlashText
@@ -160,7 +161,7 @@ export function ValidationPage({
 
       {/* Validation Checklist + Approval Desk */}
       <div className="grid-asymmetric">
-        <section className="card" aria-labelledby="val-checks-heading">
+        <section className="card card-w3" aria-labelledby="val-checks-heading">
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="val-checks-heading">Hard-Constraint Safety Verification</h2>
@@ -208,7 +209,7 @@ export function ValidationPage({
           </div>
         </section>
 
-        <section className="card" aria-labelledby="approval-heading">
+        <section className="card card-w5" aria-labelledby="approval-heading">
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="approval-heading">Authorized Official Approval</h2>
@@ -279,7 +280,7 @@ export function ValidationPage({
       </div>
 
       {/* Live Baseline Comparison & Ablation Study */}
-      <section className="card" aria-labelledby="benchmark-heading">
+      <section className="card card-w6" aria-labelledby="benchmark-heading">
         <div className="card-header">
           <div className="card-title-group">
             <h2 id="benchmark-heading">Experimental Benchmark &amp; Ablation Study</h2>
@@ -410,7 +411,7 @@ export function ValidationPage({
       </section>
 
       {/* Immutable Approval Audit Log */}
-      <section className="card" aria-labelledby="audit-heading">
+      <section className="card card-w7" aria-labelledby="audit-heading">
         <div className="card-header">
           <h2 id="audit-heading">Approval &amp; Decision Audit Trail</h2>
         </div>

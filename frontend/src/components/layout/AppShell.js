@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   BrandLogo,
   IconClose,
@@ -35,6 +35,7 @@ export function AppShell({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState(null);
+  const mainRef = useRef(null);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -44,6 +45,64 @@ export function AppShell({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
+
+  // Subtle GPU-friendly cursor-tracked specular sheen across cards & telemetry plates
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || typeof window === "undefined" || !window.matchMedia) return undefined;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduced) return undefined;
+
+    let rafId = null;
+    let activeCard = null;
+    let nextX = 0;
+    let nextY = 0;
+
+    const flush = () => {
+      rafId = null;
+      if (!activeCard) return;
+      const rect = activeCard.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const px = Math.max(0, Math.min(100, ((nextX - rect.left) / rect.width) * 100));
+      const py = Math.max(0, Math.min(100, ((nextY - rect.top) / rect.height) * 100));
+      activeCard.style.setProperty("--mx", `${px.toFixed(1)}%`);
+      activeCard.style.setProperty("--my", `${py.toFixed(1)}%`);
+    };
+
+    const clearCard = (el) => {
+      if (el) {
+        el.style.removeProperty("--mx");
+        el.style.removeProperty("--my");
+      }
+    };
+
+    const onMove = (e) => {
+      const target = e.target.closest(".card, .kpi-card, .telemetry-plate");
+      if (target !== activeCard) {
+        clearCard(activeCard);
+        activeCard = target;
+      }
+      if (!activeCard) return;
+      nextX = e.clientX;
+      nextY = e.clientY;
+      if (rafId === null) rafId = window.requestAnimationFrame(flush);
+    };
+
+    const onLeave = () => {
+      clearCard(activeCard);
+      activeCard = null;
+    };
+
+    main.addEventListener("pointermove", onMove, { passive: true });
+    main.addEventListener("pointerleave", onLeave, { passive: true });
+    return () => {
+      main.removeEventListener("pointermove", onMove);
+      main.removeEventListener("pointerleave", onLeave);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      clearCard(activeCard);
+    };
+  }, []);
 
   const handleNav = (id) => {
     onNavigate(id);
@@ -178,7 +237,7 @@ export function AppShell({
         ) : null}
       </header>
 
-      <main id="main-content" className="page-content" tabIndex={-1}>
+      <main ref={mainRef} id="main-content" className="page-content" tabIndex={-1}>
         {children}
       </main>
 

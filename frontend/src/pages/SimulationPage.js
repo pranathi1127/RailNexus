@@ -133,6 +133,7 @@ export function SimulationPage({
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
       <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
+          <span className="page-code-tag">RNX · SIM-04</span>
           <h1><FlashText text="Disruption Simulation Studio" /></h1>
           <p>
             <FlashText
@@ -199,7 +200,7 @@ export function SimulationPage({
 
       <div className="grid-sim">
         {/* Scenario Form */}
-        <section className="card" aria-labelledby="sim-form-title">
+        <section className="card card-w5" aria-labelledby="sim-form-title">
           <div className="card-header">
             <h2 id="sim-form-title">Configure Disruption</h2>
             <IconPulse size={17} style={{ color: "var(--color-accent)" }} />
@@ -312,7 +313,7 @@ export function SimulationPage({
         </section>
 
         {/* Original vs Revised Diff */}
-        <section className="card" aria-labelledby="diff-heading">
+        <section className="card card-w8" aria-labelledby="diff-heading">
           <div className="card-header">
             <div className="card-title-group">
               <h2 id="diff-heading">Original vs. Revised Schedule Comparison</h2>
@@ -426,7 +427,7 @@ export function SimulationPage({
 
       {/* Simulation History */}
       {disruptions && disruptions.length > 0 ? (
-        <section className="card" aria-labelledby="sim-history-heading">
+        <section className="card card-w1" aria-labelledby="sim-history-heading">
           <div className="card-header">
             <h2 id="sim-history-heading">
               <IconClock size={16} style={{ verticalAlign: "-2px", marginRight: 6 }} />

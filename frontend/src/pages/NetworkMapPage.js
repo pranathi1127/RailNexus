@@ -240,6 +240,7 @@ export function NetworkMapPage({ sections, resolvedDark, onNavigate }) {
     <div className="view-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
       <RevealSection as="div" className="page-header">
         <div className="page-header-copy">
+          <span className="page-code-tag">RNX · MAP-20</span>
           <h1><FlashText text="Railway Network Map" /></h1>
           <p>
             <FlashText
@@ -269,7 +270,7 @@ export function NetworkMapPage({ sections, resolvedDark, onNavigate }) {
           </div>
         </div>
       </RevealSection>
-      <div className="card">
+      <div className="card card-w2">
         <div className="toolbar">
           <div className="toolbar-group" role="group" aria-label="Filter sections">
             {[
